@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://sap.github.io/ui5-tooling/schema/ui5.yaml.json
+ 
+specVersion: "4.0"
+metadata:
+  name: zhr.zhrhiringaction
+type: application
+builder:
+  resources:
+    excludes:
+      - /test/**
+      - /localService/**
+  customTasks:
+    - name: deploy-to-abap
+      afterTask: generateCachebusterInfo
+      configuration:
+        target:                    
+          destination: ADLSA_100
+          url: http://vhcvlerdci.sap.mawared.qa:8000/
+          client: '100'
+        app:
+          name: zhrhiringaction
+          package: ZFIORI_DEV
+          transport:   ERDK991797
+        exclude:
+          - /test/

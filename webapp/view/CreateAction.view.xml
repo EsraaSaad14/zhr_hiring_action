@@ -1,0 +1,1780 @@
+<mvc:View
+    controllerName="zhr.zhrhiringaction.controller.CreateAction"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:l="sap.ui.layout"
+    xmlns:f="sap.ui.layout.form"
+    xmlns:unified="sap.ui.unified"
+>
+    <Page
+        id="createActionPage"
+        showHeader="true"
+        enableScrolling="true"
+        class="sapUiSizeCompact"
+    >
+        <VBox
+            class="ministryStickyHeader"
+            visible="{= !!${action>/MinistryData} }"
+        >
+            <Panel
+                expandable="false"
+                width="auto"
+                class="ministryIdentityCard sapUiNoContentPadding"
+            >
+                <headerToolbar>
+                    <Toolbar>
+                        <core:Icon
+                            src="sap-icon://employee"
+                            size="1.5rem"
+                            color="Default"
+                        />
+
+                        <Title
+                            text="{action>/MinistryData/ENG_NAME1}"
+                            level="H3"
+                        />
+
+                        <ToolbarSpacer />
+
+                        <ObjectStatus
+                            text="{i18n>ministryDataRetrieved}"
+                            state="Success"
+                            icon="sap-icon://accept"
+                        />
+                    </Toolbar>
+                </headerToolbar>
+                <VBox class="ministryCardContent">
+                    <HBox
+                        wrap="Wrap"
+                        alignItems="Start"
+                        class="ministryIdentityGrid"
+                    >
+                        <!-- <content> -->
+                        <VBox class="sapUiTinyMargin">
+                            <Title
+                                text="{action>/MinistryData/QID_NUM}"
+                                level="H4"
+                            />
+
+                            <HBox
+                                wrap="Wrap"
+                                alignItems="Start"
+                                class="sapUiTinyMarginTop"
+                            >
+                                <VBox
+                                    class="sapUiSmallMarginEnd sapUiTinyMarginBottom"
+                                >
+                                    <Label text="{i18n>englishName}" />
+                                    <Text
+                                        text="{action>/MinistryData/ENG_NAME1}"
+                                    />
+                                </VBox>
+
+                                <VBox
+                                    class="sapUiSmallMarginEnd sapUiTinyMarginBottom"
+                                >
+                                    <Label text="{i18n>arabicName}" />
+                                    <Text
+                                        text="{action>/MinistryData/ARB_NAME1}"
+                                    />
+                                </VBox>
+
+                                <VBox
+                                    class="sapUiSmallMarginEnd sapUiTinyMarginBottom"
+                                >
+                                    <Label text="{i18n>nationality}" />
+                                    <Text
+                                        text="{action>/MinistryData/NAT_CODE_TEXT_EN}"
+                                    />
+                                </VBox>
+
+                                <VBox
+                                    class="sapUiSmallMarginEnd sapUiTinyMarginBottom"
+                                >
+                                    <Label text="{i18n>gender}" />
+                                    <Text text="{action>/MinistryData/SEX}" />
+                                </VBox>
+
+                                <VBox
+                                    class="sapUiSmallMarginEnd sapUiTinyMarginBottom"
+                                >
+                                    <Label text="{i18n>dateOfBirth}" />
+                                    <Text
+                                        text="{action>/MinistryData/BIRTH_DATE_STR}"
+                                    />
+                                </VBox>
+
+                                <VBox
+                                    class="sapUiSmallMarginEnd sapUiTinyMarginBottom"
+                                >
+                                    <Label text="{i18n>qidExpiryDate}" />
+                                    <Text
+                                        text="{action>/MinistryData/ExpiryDate}"
+                                    />
+                                </VBox>
+                            </HBox>
+                        </VBox>
+                        <!-- </content> -->
+                    </HBox>
+                </VBox>
+            </Panel>
+        </VBox>
+        <content>
+            <HBox
+                width="100%"
+                alignItems="Stretch"
+                class="sapUiTinyMarginBeginEnd"
+            >
+                <!-- LEFT NAVIGATION -->
+                <VBox
+                    width="13rem"
+                    class="sapUiTinyMarginEnd"
+                >
+                    <VBox
+                        alignItems="Center"
+                        justifyContent="Center"
+                        class="hiringSidebarHeader"
+                    >
+                        <Avatar
+                            id="hiringAvatar"
+                            displayShape="Circle"
+                            displaySize="Custom"
+                            customDisplaySize="5rem"
+                            customFontSize="2.5rem"
+                            src="sap-icon://employee"
+                            backgroundColor="Accent6"
+                            class="burgundyAvatar"
+                        />
+                    </VBox>
+
+                    <List
+                        id="sectionNavigation"
+                        mode="None"
+                        includeItemInSelection="true"
+                        selectionChange=".onSectionSelect"
+                        class="sapUiTinyMarginTop"
+                    >
+                        <StandardListItem
+                            title="{i18n>actionInformation}"
+                            icon="sap-icon://form"
+                            type="Active"
+                            selected="true"
+                            infoState="Information"
+                            press=".onSectionPress"
+                        >
+                            <customData>
+                                <core:CustomData
+                                    key="section"
+                                    value="action"
+                                />
+                            </customData>
+                        </StandardListItem>
+                        <StandardListItem
+                            title="{i18n>personalData}"
+                            icon="sap-icon://person-placeholder"
+                            type="Active"
+                            press=".onSectionPress"
+                        >
+                            <customData>
+                                <core:CustomData
+                                    key="section"
+                                    value="personal"
+                                />
+                            </customData>
+                        </StandardListItem>
+
+                        <StandardListItem
+                            title="{i18n>organization}"
+                            icon="sap-icon://org-chart"
+                            type="Active"
+                            press=".onSectionPress"
+                        >
+                            <customData>
+                                <core:CustomData
+                                    key="section"
+                                    value="organization"
+                                />
+                            </customData>
+                        </StandardListItem>
+                        <StandardListItem
+                            title="{i18n>payments}"
+                            icon="sap-icon://money-bills"
+                            type="Active"
+                            press=".onSectionPress"
+                        >
+                            <customData>
+                                <core:CustomData
+                                    key="section"
+                                    value="payments"
+                                />
+                            </customData>
+                        </StandardListItem>
+
+                        <StandardListItem
+                            title="{i18n>address}"
+                            icon="sap-icon://map"
+                            type="Active"
+                            press=".onSectionPress"
+                        >
+                            <customData>
+                                <core:CustomData
+                                    key="section"
+                                    value="address"
+                                />
+                            </customData>
+                        </StandardListItem>
+                        <StandardListItem
+                            title="{i18n>education}"
+                            icon="sap-icon://education"
+                            type="Active"
+                            press=".onSectionPress"
+                        >
+                            <customData>
+                                <core:CustomData
+                                    key="section"
+                                    value="education"
+                                />
+                            </customData>
+                        </StandardListItem>
+                        <StandardListItem
+                            title="{i18n>attachments}"
+                            icon="sap-icon://attachment"
+                            type="Active"
+                            press=".onSectionPress"
+                        >
+                            <customData>
+                                <core:CustomData
+                                    key="section"
+                                    value="attachments"
+                                />
+                            </customData>
+                        </StandardListItem>
+
+                        <StandardListItem
+                            title="{i18n>validation}"
+                            icon="sap-icon://message-warning"
+                            type="Active"
+                            press=".onSectionPress"
+                        >
+                            <customData>
+                                <core:CustomData
+                                    key="section"
+                                    value="validation"
+                                />
+                            </customData>
+                        </StandardListItem>
+
+                        <StandardListItem
+                            title="{i18n>reviewNavigation}"
+                            icon="sap-icon://task"
+                            type="Active"
+                            press=".onSectionPress"
+                        >
+                            <customData>
+                                <core:CustomData
+                                    key="section"
+                                    value="review"
+                                />
+                            </customData>
+                        </StandardListItem>
+                    </List>
+                </VBox>
+
+                <VBox
+                    width="100%"
+                    class="sapUiTinyMarginBegin"
+                    renderType="Bare"
+                >
+                    <!-- ACTION INFORMATION -->
+                    <VBox
+                        id="actionSection"
+                        visible="{= ${ui>/activeSection} === 'action' }"
+                    >
+                        <!-- 
+                        <Title
+                            text="{i18n>actionInformation}"
+                            level="H2"
+                            class="sapUiSmallMarginBottom"/>
+
+                        <Text
+                            text="{i18n>enterBasicPersonnelActionDetails}"
+                            class="sapUiSmallMarginBottom"/> -->
+
+                        <Panel
+                            headerText="{i18n>generalInformation}"
+                            expandable="false"
+                        >
+                            <f:SimpleForm
+                                editable="true"
+                                layout="ResponsiveGridLayout"
+                                labelSpanXL="3"
+                                labelSpanL="3"
+                                labelSpanM="4"
+                                labelSpanS="12"
+                                columnsXL="1"
+                                columnsL="1"
+                                columnsM="1"
+                            >
+                                <Label
+                                    text="{i18n>actionType}"
+                                    required="true"
+                                />
+
+                                <Select
+                                    id="actionType"
+                                    width="100%"
+                                    selectedKey="{action>/ActionType}"
+                                    items="{/ActionTypeSet}"
+                                    change=".onActionTypeChange"
+                                >
+                                    <core:Item
+                                        key="{Code}"
+                                        text="{Description}"
+                                    />
+                                </Select>
+
+                                <Label
+                                    text="{i18n>actionReason}"
+                                    required="true"
+                                />
+
+                                <Select
+                                    id="actionReason"
+                                    width="100%"
+                                    selectedKey="{action>/ActionReason}"
+                                    items="{/ActionReasonSet}"
+                                >
+                                    <core:Item
+                                        key="{Code}"
+                                        text="{Description}"
+                                    />
+                                </Select>
+
+                                <Label
+                                    text="{i18n>effectiveDate}"
+                                    required="true"
+                                />
+
+                                <DatePicker
+                                    id="effectiveDate"
+                                    width="100%"
+                                    dateValue="{action>/EffectiveDate}"
+                                    displayFormat="dd.MM.yyyy"
+                                    placeholder="{i18n>selectEffectiveDate}"
+                                />
+                                <Label
+                                    text="{i18n>qid}"
+                                    required="true"
+                                />
+                                <Input
+                                    id="qid"
+                                    value="{action>/QID}"
+                                    placeholder="{i18n>enterQid}"
+                                    maxLength="11"
+                                    type="Number"
+                                    editable="{= !${action>/MinistryDataRetrieved} }"
+                                />
+
+                                <Label text="{i18n>firstHiringDate}" />
+                                <DatePicker
+                                    id="firstHiringDate"
+                                    dateValue="{action>/FirstHiringDate}"
+                                    valueFormat="yyyy-MM-dd"
+                                    displayFormat="dd/MM/yyyy"
+                                />
+
+                                <Label
+                                    text="{i18n>qidExpiryDate}"
+                                    required="true"
+                                />
+                                <DatePicker
+                                    id="qidExpiryDate"
+                                    dateValue="{action>/QIDExpiryDate}"
+                                    valueFormat="yyyy-MM-dd"
+                                    displayFormat="dd/MM/yyyy"
+                                    editable="{= !${action>/MinistryDataRetrieved} }"
+                                />
+                                <Label
+                                    text="{i18n>position}"
+                                    required="true"
+                                />
+                                <Input
+                                    id="positionInput"
+                                    showValueHelp="true"
+                                    value="{organization>/Position}"
+                                    valueHelpRequest=".onPositionValue"
+                                    placeholder="{i18n>selectPosition}"
+                                    required="true"
+                                    change=".onPositionChange"
+                                    width="100%"
+                                />
+
+                                <Label text="" />
+
+                                <Button
+                                    id="getMinistryData"
+                                    text="{i18n>getDataFromMinistry}"
+                                    icon="sap-icon://search"
+                                    type="Emphasized"
+                                    press=".onGetMinistryData"
+                                    visible="{= !${action>/MinistryDataRetrieved} }"
+                                />
+                            </f:SimpleForm>
+                        </Panel>
+                    </VBox>
+
+                    <!-- PERSONAL DATA -->
+                    <VBox
+                        id="personalSection"
+                        visible="{= ${ui>/activeSection} === 'personal' }"
+                    >
+                        <!-- <Title
+                            text="{i18n>personalData}"
+                            level="H2"
+                            class="sapUiSmallMarginBottom"
+                        /> -->
+
+                        <Panel headerText="{i18n>personalInformation}">
+                            <f:SimpleForm
+                                editable="true"
+                                layout="ResponsiveGridLayout"
+                                labelSpanXL="3"
+                                labelSpanL="3"
+                                labelSpanM="4"
+                                labelSpanS="12"
+                                columnsL="1"
+                                columnsM="1"
+                            >
+                                <!-- Title: Fixed dropdown -->
+                                <Label
+                                    text="{i18n>title}"
+                                    required="true"
+                                />
+                                <Select
+                                    id="titleSelect"
+                                    selectedKey="{personal>/Title}"
+                                    width="100%"
+                                    items="{/TitleSet}"
+                                >
+                                    <core:Item
+                                        key="{FOAKey}"
+                                        text="{TitleDesc}"
+                                    />
+                                </Select>
+
+                                <!-- Country of Birth: OData dropdown -->
+                                <Label
+                                    text="{i18n>countryOfBirth}"
+                                    required="true"
+                                />
+                                <Select
+                                    id="countryOfBirthSelect"
+                                    selectedKey="{personal>/CountryOfBirth}"
+                                    width="100%"
+                                    items="{/CountrySet}"
+                                >
+                                    <core:Item
+                                        key="{Code}"
+                                        text="{CountryDesc}"
+                                    />
+                                </Select>
+
+                                <!-- Mother Tongue: OData dropdown -->
+                                <Label
+                                    text="{i18n>motherTongue}"
+                                    required="true"
+                                />
+                                <Select
+                                    id="motherTongueSelect"
+                                    selectedKey="{personal>/MotherTongue}"
+                                    width="100%"
+                                    items="{/MotherTongueSet}"
+                                >
+                                    <core:Item
+                                        key="{Code}"
+                                        text="{Lang}"
+                                    />
+                                </Select>
+
+                                <!-- Religion: Fixed dropdown -->
+                                <Label
+                                    text="{i18n>religion}"
+                                    required="true"
+                                />
+                                <Select
+                                    id="religionSelect"
+                                    selectedKey="{personal>/Religion}"
+                                    width="100%"
+                                >
+                                    <core:Item
+                                        key=""
+                                        text="{i18n>selectReligion}"
+                                    />
+                                    <core:Item
+                                        key="MUSLIM"
+                                        text="{i18n>muslim}"
+                                    />
+                                    <core:Item
+                                        key="CHRISTIAN"
+                                        text="{i18n>christian}"
+                                    />
+                                    <core:Item
+                                        key="JEWISH"
+                                        text="{i18n>jewish}"
+                                    />
+                                    <core:Item
+                                        key="BUDDHIST"
+                                        text="{i18n>buddhist}"
+                                    />
+                                    <core:Item
+                                        key="HINDU"
+                                        text="{i18n>hindu}"
+                                    />
+                                    <core:Item
+                                        key="OTHERS"
+                                        text="{i18n>others}"
+                                    />
+                                </Select>
+
+                                <!-- Marital Status: Fixed dropdown -->
+                                <Label
+                                    text="{i18n>maritalStatus}"
+                                    required="true"
+                                />
+                                <Select
+                                    id="maritalStatusSelect"
+                                    selectedKey="{personal>/MaritalStatus}"
+                                    width="100%"
+                                >
+                                    <core:Item
+                                        key=""
+                                        text="{i18n>selectMaritalStatus}"
+                                    />
+                                    <core:Item
+                                        key="0"
+                                        text="{i18n>single}"
+                                    />
+                                    <core:Item
+                                        key="1"
+                                        text="{i18n>married}"
+                                    />
+                                    <core:Item
+                                        key="2"
+                                        text="{i18n>widowed}"
+                                    />
+                                    <core:Item
+                                        key="3"
+                                        text="{i18n>divorced}"
+                                    />
+                                </Select>
+                                <Label
+                                    text="{i18n>marriedSince}"
+                                    required="true"
+                                />
+                                <DatePicker
+                                    dateValue="{personal>/MarriedSince}"
+                                    displayFormat="dd/MM/yyyy"
+                                    width="100%"
+                                    visible="{= ${personal>/MaritalStatus} === '1' }"
+                                />
+                            </f:SimpleForm>
+                            <VBox
+                                id="marriedDetails"
+                                visible="{= ${personal>/MaritalStatus} === '1' }"
+                                class="sapUiSmallMarginTop"
+                            >
+                                <!-- <Title
+                                    text="{i18n>spouseQid}"
+                                    level="H4"
+                                /> -->
+
+                                <VBox width="100%">
+                                    <Title
+                                        text="{i18n>spouseInformation}"
+                                        level="H4"
+                                    />
+
+                                    <VBox
+                                        id="wivesContainer"
+                                        items="{personal>/Wives}"
+                                    >
+                                        <items>
+                                            <Panel
+                                                headerText="{= ${i18n>wife} + ' ' + ${personal>Sequence} }"
+                                                expandable="false"
+                                                class="sapUiSmallMarginBottom"
+                                            >
+                                                <f:SimpleForm
+                                                    editable="true"
+                                                    layout="ResponsiveGridLayout"
+                                                    labelSpanL="3"
+                                                    labelSpanM="4"
+                                                    labelSpanS="12"
+                                                    columnsL="1"
+                                                    columnsM="1"
+                                                >
+                                                    <Label
+                                                        text="{i18n>firstName}"
+                                                        required="true"
+                                                    />
+                                                    <Input
+                                                        value="{personal>SpouseFirstName}"
+                                                    />
+
+                                                    <Label
+                                                        text="{i18n>lastName}"
+                                                        required="true"
+                                                    />
+                                                    <Input
+                                                        value="{personal>SpouseLastName}"
+                                                    />
+
+                                                    <Label
+                                                        text="{i18n>nationality}"
+                                                        required="true"
+                                                    />
+                                                    <Select
+                                                        selectedKey="{personal>SpouseNationality}"
+                                                        width="100%"
+                                                        select=".onSpouseNationalityChange"
+                                                    >
+                                                        <core:Item
+                                                            key=""
+                                                            text="{i18n>selectNationality}"
+                                                        />
+                                                        <core:Item
+                                                            key="QA"
+                                                            text="{i18n>qatari}"
+                                                        />
+                                                        <core:Item
+                                                            key="NON_QATARI"
+                                                            text="{i18n>nonQatari}"
+                                                        />
+                                                    </Select>
+
+                                                    <Label
+                                                        text="{i18n>birthDate}"
+                                                        required="true"
+                                                    />
+                                                    <DatePicker
+                                                        dateValue="{personal>SpouseBirthDate}"
+                                                        displayFormat="dd/MM/yyyy"
+                                                        width="100%"
+                                                    />
+
+                                                    <Label
+                                                        text="{i18n>qid}"
+                                                        required="true"
+                                                    />
+                                                    <Input
+                                                        value="{personal>SpouseQID}"
+                                                        maxLength="11"
+                                                        width="100%"
+                                                        visible="{= ${personal>SpouseNationality} === 'QA' }"
+                                                    />
+                                                    <Label
+                                                        text="{i18n>qidExpiryDate}"
+                                                        required="true"
+                                                    />
+                                                    <DatePicker
+                                                        dateValue="{personal>SpouseQIDExpDate}"
+                                                        displayFormat="dd/MM/yyyy"
+                                                        width="100%"
+                                                        visible="{= ${personal>SpouseNationality} === 'QA' }"
+                                                    />
+
+                                                    <!-- <Label
+                                                        text="{i18n>marriedSince}"
+                                                        required="true"
+                                                    /> -->
+                                                    <!-- <DatePicker
+                                                        dateValue="{personal>MarriedSince}"
+                                                        displayFormat="dd/MM/yyyy"
+                                                        width="100%"
+                                                    /> -->
+                                                </f:SimpleForm>
+
+                                                <Button
+                                                    text="{i18n>removeWife}"
+                                                    icon="sap-icon://delete"
+                                                    type="Transparent"
+                                                    press=".onRemoveWife"
+                                                    visible="{= ${personal>/Wives}.length > 1 }"
+                                                />
+                                            </Panel>
+                                        </items>
+                                    </VBox>
+
+                                    <Button
+                                        text="{i18n>addWife}"
+                                        icon="sap-icon://add"
+                                        type="Emphasized"
+                                        press=".onAddWife"
+                                        class="sapUiSmallMarginTop"
+                                        visible="{= ${personal>/Wives}.length &lt; 4 }"
+                                    />
+                                </VBox>
+                                <Label
+                                    text="{i18n>housingAllowancePayableCategory}"
+                                />
+                                <Select
+                                    id="housingAllowanceCategory"
+                                    selectedKey="{personal>/HousingAllowanceCategory}"
+                                    width="100%"
+                                >
+                                    <core:Item
+                                        key=""
+                                        text="{i18n>payableToMarried}"
+                                    />
+                                    <core:Item
+                                        key="X"
+                                        text="{i18n>payableToSingle}"
+                                    />
+
+                                    <core:Item
+                                        key="M"
+                                        text="{i18n>payableToMarriedMultipleWives}"
+                                    />
+                                </Select>
+
+                                <CheckBox
+                                    id="militaryAssignment"
+                                    text="{i18n>militaryAssignment}"
+                                    selected="{personal>/MilitaryAssignment}"
+                                />
+
+                                <CheckBox
+                                    id="familyResidesQatar"
+                                    text="{i18n>familyResidesInQatar}"
+                                    selected="{personal>/FamilyResidesInQatar}"
+                                />
+
+                                <Label text="{i18n>numberOfChildren}" />
+                                <Input
+                                    id="numberOfChildren"
+                                    value="{personal>/NumberOfChildren}"
+                                    type="Number"
+                                />
+                            </VBox>
+                        </Panel>
+                    </VBox>
+
+                    <!-- ORGANIZATION -->
+                    <VBox
+                        id="organizationSection"
+                        visible="{= ${ui>/activeSection} === 'organization' }"
+                    >
+                        <!-- <Title
+                            text="{i18n>organizationalAssignment}"
+                            level="H2"
+                            class="sapUiSmallMarginBottom"
+                        /> -->
+
+                        <Panel headerText="{i18n>organizationalData}">
+                            <f:SimpleForm
+                                editable="true"
+                                layout="ResponsiveGridLayout"
+                                labelSpanXL="3"
+                                labelSpanL="3"
+                                labelSpanM="4"
+                                labelSpanS="12"
+                                columnsL="1"
+                                columnsM="1"
+                            >
+                                <!-- <Label text="{i18n>companyCode}" />
+                                <Input
+                                    id="companyCode"
+                                    value="{organization>/CompanyCode}"
+                                    editable="false"
+                                    width="100%"
+                                /> -->
+
+                                <Label text="{i18n>personnelArea}" />
+                                <Input
+                                    id="personnelArea"
+                                    value="{organization>/PersonnelArea}"
+                                    editable="false"
+                                    width="100%"
+                                />
+
+                                <Label
+                                    text="{i18n>personnelSubarea}"
+                                    required="true"
+                                />
+                                <Input
+                                    id="personnelSubarea"
+                                    value="{organization>/PersonnelSubarea}"
+                                    showValueHelp="true"
+                                    valueHelpRequest=".onPersonnelSubareaValueHelp"
+                                    change=".onPersonnelSubareaChange"
+                                    width="100%"
+                                />
+
+                                <Label text="{i18n>employeeGroup}" />
+                                <Input
+                                    id="employeeGroup"
+                                    value="{organization>/EmployeeGroup}"
+                                    editable="false"
+                                    width="100%"
+                                />
+
+                                <Label text="{i18n>employeeSubgroup}" />
+                                <Input
+                                    id="employeeSubgroup"
+                                    value="{organization>/EmployeeSubgroup}"
+                                    editable="false"
+                                    width="100%"
+                                />
+
+                                <Label text="{i18n>position}" />
+                                <Input
+                                    id="position"
+                                    value="{organization>/Position}"
+                                    editable="false"
+                                    width="100%"
+                                />
+
+                                <Label text="{i18n>organizationalUnit}" />
+                                <Input
+                                    id="organizationalUnit"
+                                    value="{organization>/OrgUnit}"
+                                    editable="false"
+                                    width="100%"
+                                />
+                                <Label text="{i18n>jobName}" />
+                                <Input
+                                    id="JobName"
+                                    value="{organization>/JobName}"
+                                    editable="false"
+                                    width="100%"
+                                />
+                            </f:SimpleForm>
+                        </Panel>
+                    </VBox>
+                    <!-- Payment section -->
+                    <VBox
+                        id="paymentsSection"
+                        visible="{= ${ui>/activeSection} === 'payments' }"
+                    >
+                        <Panel headerText="{i18n>payments}">
+                            <f:SimpleForm
+                                editable="true"
+                                layout="ResponsiveGridLayout"
+                                labelSpanXL="3"
+                                labelSpanL="3"
+                                labelSpanM="4"
+                                labelSpanS="12"
+                                columnsL="2"
+                                columnsM="2"
+                            >
+                                <Label text="{i18n>type}" />
+                                <Input
+                                    id="paymentType"
+                                    value="{payments>/Type}"
+                                />
+
+                                <Label text="{i18n>area}" />
+                                <Input
+                                    id="paymentArea"
+                                    value="{payments>/Area}"
+                                />
+
+                                <Label text="{i18n>group}" />
+                                <Input
+                                    id="paymentGroup"
+                                    value="{payments>/Group}"
+                                />
+
+                                <Label text="{i18n>level}" />
+                                <Input
+                                    id="paymentLevel"
+                                    value="{payments>/Level}"
+                                />
+                            </f:SimpleForm>
+                        </Panel>
+
+                        <Panel
+                            headerText="{i18n>paymentDetails}"
+                            class="sapUiSmallMarginTop"
+                        >
+                            <Toolbar>
+                                <Title
+                                    text="{i18n>wageTypes}"
+                                    level="H4"
+                                />
+                                <ToolbarSpacer />
+                                <Button
+                                    text="{i18n>add}"
+                                    icon="sap-icon://add"
+                                    type="Emphasized"
+                                    press=".onAddPaymentRow"
+                                />
+                            </Toolbar>
+
+                            <Table
+                                id="paymentsTable"
+                                items="{payments>/Items}"
+                                mode="None"
+                                inset="false"
+                            >
+                                <columns>
+                                    <Column>
+                                        <Text text="{i18n>wageType}" />
+                                    </Column>
+                                    <Column>
+                                        <Text text="{i18n>wageTypeText}" />
+                                    </Column>
+                                    <Column hAlign="End">
+                                        <Text text="{i18n>percentage}" />
+                                    </Column>
+                                    <Column hAlign="End">
+                                        <Text text="{i18n>amount}" />
+                                    </Column>
+                                    <Column>
+                                        <Text text="{i18n>currency}" />
+                                    </Column>
+                                    <Column
+                                        width="4rem"
+                                        hAlign="Center"
+                                    />
+                                </columns>
+
+                                <items>
+                                    <ColumnListItem>
+                                        <cells>
+                                            <Input
+                                                value="{payments>WageType}"
+                                                editable="false"
+                                            />
+                                            <Input
+                                                value="{payments>WageTypeText}"
+                                                editable="false"
+                                            />
+                                            <Input
+                                                value="{payments>Percentage}"
+                                                type="Number"
+                                            />
+                                            <Input
+                                                value="{payments>Amount}"
+                                                type="Number"
+                                            />
+                                            <Input
+                                                value="{payments>Currency}"
+                                                editable="false"
+                                            />
+                                            <Button
+                                                icon="sap-icon://delete"
+                                                type="Transparent"
+                                                press=".onDeletePaymentRow"
+                                                tooltip="{i18n>delete}"
+                                            />
+                                        </cells>
+                                    </ColumnListItem>
+                                </items>
+                            </Table>
+                        </Panel>
+                    </VBox>
+
+                    <!-- Address Section -->
+                    <VBox
+                        id="addressSection"
+                        visible="{= ${ui>/activeSection} === 'address' }"
+                        width="100%"
+                        class="sapUiSmallMargin"
+                    >
+                        <Panel headerText="{i18n>addressInformation}">
+                            <f:SimpleForm
+                                editable="true"
+                                layout="ResponsiveGridLayout"
+                                labelSpanXL="3"
+                                labelSpanL="3"
+                                labelSpanM="4"
+                                labelSpanS="12"
+                                columnsL="1"
+                                columnsM="1"
+                            >
+                                <!-- Basic Address -->
+
+                                <Label
+                                    text="{i18n>addressType}"
+                                    required="true"
+                                />
+                                <Select
+                                    id="addressType"
+                                    selectedKey="{address>/AddressType}"
+                                    width="100%"
+                                    items="{/AddressTypeSet}"
+                                >
+                                    <core:Item
+                                        key="{Code}"
+                                        text="{AddressDesc}"
+                                    />
+                                </Select>
+
+                                <Label
+                                    text="{i18n>streetAndHouseNo}"
+                                    required="true"
+                                />
+                                <Input
+                                    id="streetHouseNo"
+                                    value="{address>/StreetHouseNo}"
+                                    width="100%"
+                                />
+                                <Label
+                                    text="{i18n>postalCodeCity}"
+                                    required="true"
+                                />
+                                <HBox
+                                    width="100%"
+                                    alignItems="Center"
+                                    renderType="Bare"
+                                    gap="0.5rem"
+                                >
+                                    <Input
+                                        id="postalCode"
+                                        value="{address>/PostalCode}"
+                                        type="Number"
+                                        width="8rem"
+                                        maxLength="10"
+                                        placeholder="{i18n>postalCode}"
+                                    />
+
+                                    <Input
+                                        id="city"
+                                        value="{address>/City}"
+                                        width="100%"
+                                        placeholder="{i18n>city}"
+                                    />
+                                </HBox>
+                                <Label
+                                    text="{i18n>countryRegionKey}"
+                                    required="true"
+                                />
+                                <Select
+                                    id="country"
+                                    selectedKey="{address>/Country}"
+                                    width="100%"
+                                    items="{/CountrySet}"
+                                >
+                                    <core:Item
+                                        key="{Code}"
+                                        text="{CountryDesc}"
+                                    />
+                                </Select>
+
+                                <!-- Company Housing -->
+
+                                <!-- <Title
+                                    text="{i18n>companyHousing}"
+                                    level="H4"
+                                /> -->
+
+                                <Label text="{i18n>companyHousing}" />
+                                <CheckBox
+                                    id="companyHousing"
+                                    selected="{address>/CompanyHousing}"
+                                />
+                            </f:SimpleForm>
+
+                            <!-- Additional fields appear only when Company Housing is checked -->
+                            <VBox
+                                id="companyHousingDetails"
+                                visible="{address>/CompanyHousing}"
+                                width="100%"
+                                class="sapUiMediumMarginTop"
+                            >
+                                <f:SimpleForm
+                                    id="companyHousingForm"
+                                    editable="true"
+                                    layout="ResponsiveGridLayout"
+                                    labelSpanXL="3"
+                                    labelSpanL="3"
+                                    labelSpanM="4"
+                                    labelSpanS="12"
+                                    adjustLabelSpan="false"
+                                    columnsXL="1"
+                                    columnsL="1"
+                                    columnsM="1"
+                                    singleContainerFullSize="true"
+                                >
+                                    <Label
+                                        text="{i18n>furnitureType}"
+                                        required="true"
+                                    />
+                                    <Select
+                                        id="furnitureType"
+                                        selectedKey="{address>/FurnitureType}"
+                                        width="100%"
+                                        forceSelection="false"
+                                    >
+                                        <core:Item
+                                            key=""
+                                            text="{i18n>selectFurnitureType}"
+                                        />
+                                        <core:Item
+                                            key="1"
+                                            text="{i18n>furnished}"
+                                        />
+                                        <core:Item
+                                            key="2"
+                                            text="{i18n>unFurnished}"
+                                        />
+                                        <core:Item
+                                            key="3"
+                                            text="{i18n>semiFurnished}"
+                                        />
+                                        <core:Item
+                                            key="4"
+                                            text="{i18n>airConditioning}"
+                                        />
+                                    </Select>
+
+                                    <Label
+                                        text="{i18n>raNumber}"
+                                        required="true"
+                                    />
+                                    <Input
+                                        id="raNumber"
+                                        value="{address>/RANumber}"
+                                        width="100%"
+                                    />
+
+                                    <Label
+                                        text="{i18n>spouseStayingInCompanyHouse}"
+                                    />
+                                    <CheckBox
+                                        id="spouseStayingInCompanyHouse"
+                                        selected="{address>/SpouseStayingInCompanyHouse}"
+                                    />
+
+                                    <Label
+                                        text="{i18n>kahramaaNumber}"
+                                        required="true"
+                                    />
+                                    <Input
+                                        id="kahramaaNumber"
+                                        value="{address>/KahramaaNumber}"
+                                        width="100%"
+                                    />
+                                </f:SimpleForm>
+                            </VBox>
+                        </Panel>
+                    </VBox>
+                    <VBox
+                        id="educationSection"
+                        visible="{= ${ui>/activeSection} === 'education' }"
+                        width="100%"
+                        class="sapUiSmallMargin"
+                    >
+                        <VBox
+                            id="educationsContainer"
+                            width="100%"
+                            items="{education>/Educations}"
+                        >
+                            <items>
+                                <Panel
+                                    headerText="{= ${i18n>education} + ' ' + ${education>Sequence} }"
+                                    expandable="false"
+                                    class="sapUiSmallMarginBottom"
+                                >
+                                    <f:SimpleForm
+                                        editable="true"
+                                        layout="ResponsiveGridLayout"
+                                        labelSpanXL="3"
+                                        labelSpanL="3"
+                                        labelSpanM="4"
+                                        labelSpanS="12"
+                                        columnsXL="1"
+                                        columnsL="1"
+                                        columnsM="1"
+                                        singleContainerFullSize="true"
+                                    >
+                                        <Label
+                                            text="{i18n>educationalInstitution}"
+                                            required="true"
+                                        />
+                                        <Input
+                                            value="{education>EducationalInstitution}"
+                                            width="100%"
+                                        />
+
+                                        <Label
+                                            text="{i18n>studyType}"
+                                            required="true"
+                                        />
+                                        <Select
+                                            selectedKey="{education>StudyType}"
+                                            width="100%"
+                                            items="{/EducationTypeSet}"
+                                        >
+                                            <core:Item
+                                                key="{Code}"
+                                                text="{EducationDesc}"
+                                            />
+                                        </Select>
+
+                                        <Label
+                                            text="{i18n>branchOfStudy}"
+                                            required="true"
+                                        />
+                                        <Select
+                                            selectedKey="{education>BranchOfStudy}"
+                                            width="100%"
+                                            items="{/BranchStudySet}"
+                                        >
+                                            <core:Item
+                                                key="{Code}"
+                                                text="{BranchDesc}"
+                                            />
+                                        </Select>
+
+                                        <Label
+                                            text="{i18n>certificate}"
+                                            required="true"
+                                        />
+                                        <Select
+                                            selectedKey="{education>Certificate}"
+                                            width="100%"
+                                            items="{/CertificateSet}"
+                                        >
+                                            <core:Item
+                                                key="{Code}"
+                                                text="{Cert}"
+                                            />
+                                        </Select>
+
+                                        <Label
+                                            text="{i18n>startDate}"
+                                            required="true"
+                                        />
+                                        <DatePicker
+                                            dateValue="{education>StartDate}"
+                                            displayFormat="dd/MM/yyyy"
+                                            width="100%"
+                                        />
+
+                                        <Label
+                                            text="{i18n>endDate}"
+                                            required="true"
+                                        />
+                                        <DatePicker
+                                            dateValue="{education>EndDate}"
+                                            displayFormat="dd/MM/yyyy"
+                                            width="100%"
+                                        />
+                                    </f:SimpleForm>
+
+                                    <Button
+                                        text="{i18n>removeEducation}"
+                                        icon="sap-icon://delete"
+                                        type="Transparent"
+                                        press=".onRemoveEducation"
+                                        visible="{= ${education>/Educations}.length > 1 }"
+                                    />
+                                </Panel>
+                            </items>
+                        </VBox>
+
+                        <HBox
+                            width="100%"
+                            justifyContent="Start"
+                            alignItems="Center"
+                            class="sapUiSmallMarginTop"
+                        >
+                            <Button
+                                id="addEducationButton"
+                                text="{i18n>addEducation}"
+                                icon="sap-icon://add"
+                                type="Emphasized"
+                                press=".onAddEducation"
+                                visible="{= ${ui>/activeSection} === 'education' }"
+                                width="auto"
+                            />
+                        </HBox>
+                    </VBox>
+
+                    <VBox
+                        id="attachmentsSection"
+                        visible="{= ${ui>/activeSection} === 'attachments' }"
+                        width="100%"
+                        class="attachmentsSection"
+                    >
+                        <Panel
+                            headerText="{i18n>requiredAttachments}"
+                            expandable="false"
+                            width="100%"
+                            class="attachmentsMainPanel"
+                        >
+                            <content>
+                                <VBox class="attachmentsContent">
+                                    <Text
+                                        text="{i18n>pleaseUploadRequiredDocuments}"
+                                        class="attachmentsSubtitle"
+                                    />
+
+                                    <List
+                                        items="{attachments>/Attachments}"
+                                        mode="None"
+                                        showSeparators="None"
+                                        class="attachmentsList"
+                                    >
+                                        <items>
+                                            <CustomListItem type="Inactive">
+                                                <VBox class="attachmentRow">
+                                                    <!-- Document title and mandatory status -->
+                                                    <HBox
+                                                        width="100%"
+                                                        alignItems="Start"
+                                                        justifyContent="SpaceBetween"
+                                                        class="attachmentHeader"
+                                                    >
+                                                        <VBox
+                                                            class="attachmentInfo"
+                                                            width="100%"
+                                                        >
+                                                            <Text
+                                                                text="{attachments>FolderText}"
+                                                                class="attachmentDocumentTitle"
+                                                                wrapping="true"
+                                                            />
+
+                                                            <Text
+                                                                text="{= ${i18n>folder} + ': ' + ${attachments>FolderId} + ' | ' + ${i18n>subfolder} + ': ' + ${attachments>SubfolderId} }"
+                                                                class="attachmentMetadata"
+                                                                wrapping="true"
+                                                            />
+                                                        </VBox>
+
+                                                        <ObjectStatus
+                                                            text="{= ${attachments>Mandatory} ? ${i18n>mandatory} : ${i18n>optional} }"
+                                                            state="{= ${attachments>Mandatory} ? 'Error' : 'Information' }"
+                                                            class="attachmentRequirement"
+                                                        />
+                                                    </HBox>
+
+                                                    <!-- Upload control -->
+                                                    <HBox
+                                                        width="100%"
+                                                        alignItems="Center"
+                                                        class="attachmentUploadRow"
+                                                    >
+                                                        <unified:FileUploader
+                                                            buttonText="{i18n>chooseFile}"
+                                                            fileType="pdf,jpg,jpeg,png"
+                                                            multiple="false"
+                                                            sameFilenameAllowed="true"
+                                                            change=".onAttachmentSelected"
+                                                            width="24rem"
+                                                            value="{attachments>FileName}"
+                                                        />
+                                                    </HBox>
+
+                                                    <!-- Selected file and upload status -->
+                                                    <HBox
+                                                        width="100%"
+                                                        alignItems="Center"
+                                                        justifyContent="SpaceBetween"
+                                                        class="attachmentFileRow"
+                                                    >
+                                                        <HBox
+                                                            alignItems="Center"
+                                                            width="100%"
+                                                            class="attachmentFileInfo"
+                                                        >
+                                                            <core:Icon
+                                                                src="sap-icon://attachment"
+                                                                class="attachmentIcon"
+                                                                visible="{= !!${attachments>FileName} }"
+                                                            />
+
+                                                            <Text
+                                                                text="{= ${attachments>FileName} || ${i18n>noFileSelected} }"
+                                                                wrapping="true"
+                                                                class="attachmentFileName"
+                                                            />
+                                                        </HBox>
+
+                                                        <ObjectStatus
+                                                            text="{= ${attachments>Uploaded} ? ${i18n>uploaded} : (${attachments>FileName} ? ${i18n>selected} : ${i18n>notUploaded}) }"
+                                                            state="{= ${attachments>Uploaded} ? 'Success' :
+                                            (${attachments>FileName} ? 'Information' : 'None') }"
+                                                            class="attachmentUploadStatus"
+                                                        />
+                                                    </HBox>
+
+                                                    <!-- Remove selected file -->
+                                                    <HBox
+                                                        width="100%"
+                                                        justifyContent="End"
+                                                        class="attachmentRemoveRow"
+                                                    >
+                                                        <Button
+                                                            text="{i18n>remove}"
+                                                            icon="sap-icon://delete"
+                                                            type="Transparent"
+                                                            press=".onRemoveAttachment"
+                                                            visible="{= !!${attachments>FileName} }"
+                                                        />
+                                                    </HBox>
+                                                </VBox>
+                                            </CustomListItem>
+                                        </items>
+                                    </List>
+                                </VBox>
+                            </content>
+                        </Panel>
+                    </VBox>
+
+                    <!-- VALIDATION -->
+                    <VBox
+                        id="validationSection"
+                        visible="{= ${ui>/activeSection} === 'validation' }"
+                    >
+                        <Title
+                            text="{i18n>validationResults}"
+                            level="H2"
+                            class="sapUiSmallMarginBottom"
+                        />
+
+                        <MessageStrip
+                            text="{i18n>runValidation}"
+                            type="Information"
+                            showIcon="true"
+                        />
+
+                        <List
+                            id="validationList"
+                            items="{validation>/Messages}"
+                        >
+                            <StandardListItem
+                                title="{validation>Message}"
+                                description="{validation>Field}"
+                                icon="{= ${validation>Severity} === 'E' ? 'sap-icon://error' : 'sap-icon://message-warning' }"
+                                iconInset="false"
+                            />
+                        </List>
+                    </VBox>
+
+                    <!-- REVIEW -->
+
+                    <VBox
+                        id="reviewSection"
+                        visible="{= ${ui>/activeSection} === 'review' }"
+                        width="100%"
+                        class="sapUiSmallMarginBottom"
+                    >
+                        <Title
+                            text="{i18n>reviewAndCreate}"
+                            level="H2"
+                            class="sapUiSmallMarginBottom"
+                        />
+
+                        <MessageStrip
+                            text="{i18n>reviewBeforeCreating}"
+                            type="Information"
+                            showIcon="true"
+                            class="sapUiSmallMarginBottom"
+                        />
+
+                        <!-- Action Information -->
+                        <Panel
+                            headerText="{i18n>actionInformation}"
+                            class="sapUiSmallMarginBottom"
+                        >
+                            <VBox
+                                items="{review>/ActionRows}"
+                                class="sapUiSmallMargin"
+                            >
+                                <items>
+                                    <HBox
+                                        alignItems="Center"
+                                        class="reviewRow"
+                                    >
+                                        <Label
+                                            text="{review>Label}"
+                                            width="13rem"
+                                        />
+                                        <Text
+                                            text="{review>Value}"
+                                            wrapping="true"
+                                        />
+                                    </HBox>
+                                </items>
+                            </VBox>
+                        </Panel>
+
+                        <!-- Ministry Information -->
+                        <Panel
+                            headerText="{i18n>ministryInformation}"
+                            class="sapUiSmallMarginBottom"
+                        >
+                            <VBox
+                                items="{review>/MinistryRows}"
+                                class="sapUiSmallMargin"
+                            >
+                                <items>
+                                    <HBox
+                                        alignItems="Center"
+                                        class="reviewRow"
+                                    >
+                                        <Label
+                                            text="{review>Label}"
+                                            width="13rem"
+                                        />
+                                        <Text
+                                            text="{review>Value}"
+                                            wrapping="true"
+                                        />
+                                    </HBox>
+                                </items>
+                            </VBox>
+                        </Panel>
+
+                        <!-- Personal Information -->
+                        <Panel
+                            headerText="{i18n>personalInformation}"
+                            class="sapUiSmallMarginBottom"
+                        >
+                            <VBox
+                                items="{review>/PersonalRows}"
+                                class="sapUiSmallMargin"
+                            >
+                                <items>
+                                    <HBox
+                                        alignItems="Center"
+                                        class="reviewRow"
+                                    >
+                                        <Label
+                                            text="{review>Label}"
+                                            width="13rem"
+                                        />
+                                        <Text
+                                            text="{review>Value}"
+                                            wrapping="true"
+                                        />
+                                    </HBox>
+                                </items>
+                            </VBox>
+                        </Panel>
+
+                        <!-- Spouses -->
+                        <Panel
+                            headerText="{i18n>spouseInformation}"
+                            visible="{= ${review>/Spouses}.length > 0 }"
+                            class="sapUiSmallMarginBottom"
+                        >
+                            <VBox
+                                items="{review>/Spouses}"
+                                class="sapUiSmallMargin"
+                            >
+                                <items>
+                                    <Panel
+                                        headerText="{review>Title}"
+                                        expandable="true"
+                                        expanded="true"
+                                        class="sapUiTinyMarginBottom"
+                                    >
+                                        <VBox
+                                            items="{review>Rows}"
+                                            class="sapUiSmallMargin"
+                                        >
+                                            <items>
+                                                <HBox
+                                                    alignItems="Center"
+                                                    class="reviewRow"
+                                                >
+                                                    <Label
+                                                        text="{review>Label}"
+                                                        width="13rem"
+                                                    />
+                                                    <Text
+                                                        text="{review>Value}"
+                                                        wrapping="true"
+                                                    />
+                                                </HBox>
+                                            </items>
+                                        </VBox>
+                                    </Panel>
+                                </items>
+                            </VBox>
+                        </Panel>
+
+                        <!-- Organization -->
+                        <Panel
+                            headerText="{i18n>organizationalData}"
+                            class="sapUiSmallMarginBottom"
+                        >
+                            <VBox
+                                items="{review>/OrganizationRows}"
+                                class="sapUiSmallMargin"
+                            >
+                                <items>
+                                    <HBox
+                                        alignItems="Center"
+                                        class="reviewRow"
+                                    >
+                                        <Label
+                                            text="{review>Label}"
+                                            width="13rem"
+                                        />
+                                        <Text
+                                            text="{review>Value}"
+                                            wrapping="true"
+                                        />
+                                    </HBox>
+                                </items>
+                            </VBox>
+                        </Panel>
+
+                        <!-- Address -->
+                        <Panel
+                            headerText="{i18n>addressInformation}"
+                            class="sapUiSmallMarginBottom"
+                        >
+                            <VBox
+                                items="{review>/AddressRows}"
+                                class="sapUiSmallMargin"
+                            >
+                                <items>
+                                    <HBox
+                                        alignItems="Center"
+                                        class="reviewRow"
+                                    >
+                                        <Label
+                                            text="{review>Label}"
+                                            width="13rem"
+                                        />
+                                        <Text
+                                            text="{review>Value}"
+                                            wrapping="true"
+                                        />
+                                    </HBox>
+                                </items>
+                            </VBox>
+
+                            <VBox
+                                visible="{= ${review>/CompanyHousingRows}.length > 0 }"
+                                class="sapUiSmallMarginTop"
+                            >
+                                <Title
+                                    text="{i18n>companyHousingDetails}"
+                                    level="H5"
+                                />
+                                <VBox
+                                    items="{review>/CompanyHousingRows}"
+                                    class="sapUiSmallMargin"
+                                >
+                                    <items>
+                                        <HBox
+                                            alignItems="Center"
+                                            class="reviewRow"
+                                        >
+                                            <Label
+                                                text="{review>Label}"
+                                                width="13rem"
+                                            />
+                                            <Text
+                                                text="{review>Value}"
+                                                wrapping="true"
+                                            />
+                                        </HBox>
+                                    </items>
+                                </VBox>
+                            </VBox>
+                        </Panel>
+
+                        <!-- Education -->
+                        <Panel
+                            headerText="{i18n>education}"
+                            class="sapUiSmallMarginBottom"
+                        >
+                            <VBox
+                                items="{review>/Educations}"
+                                class="sapUiSmallMargin"
+                            >
+                                <items>
+                                    <Panel
+                                        headerText="{review>Title}"
+                                        expandable="true"
+                                        expanded="true"
+                                        class="sapUiTinyMarginBottom"
+                                    >
+                                        <VBox
+                                            items="{review>Rows}"
+                                            class="sapUiSmallMargin"
+                                        >
+                                            <items>
+                                                <HBox
+                                                    alignItems="Center"
+                                                    class="reviewRow"
+                                                >
+                                                    <Label
+                                                        text="{review>Label}"
+                                                        width="13rem"
+                                                    />
+                                                    <Text
+                                                        text="{review>Value}"
+                                                        wrapping="true"
+                                                    />
+                                                </HBox>
+                                            </items>
+                                        </VBox>
+                                    </Panel>
+                                </items>
+                            </VBox>
+                        </Panel>
+
+                        <!-- Attachments -->
+                        <Panel
+                            headerText="{i18n>attachments}"
+                            class="sapUiSmallMarginBottom"
+                        >
+                            <VBox
+                                items="{review>/Attachments}"
+                                class="sapUiSmallMargin"
+                            >
+                                <items>
+                                    <HBox
+                                        alignItems="Center"
+                                        class="reviewRow"
+                                    >
+                                        <Label
+                                            text="{review>Label}"
+                                            width="13rem"
+                                        />
+                                        <ObjectStatus
+                                            text="{review>Value}"
+                                            state="{= ${review>Uploaded} ? 'Success' : 'Error' }"
+                                            icon="{= ${review>Uploaded} ? 'sap-icon://accept' : 'sap-icon://alert' }"
+                                        />
+                                    </HBox>
+                                </items>
+                            </VBox>
+                        </Panel>
+                    </VBox>
+                </VBox>
+            </HBox>
+        </content>
+
+        <footer>
+            <OverflowToolbar>
+                <Button
+                    text="{i18n>validate}"
+                    icon="sap-icon://checklist"
+                    press=".onValidate"
+                />
+
+                <ToolbarSpacer />
+
+                <Button
+                    text="{i18n>createRequest}"
+                    type="Emphasized"
+                    icon="sap-icon://add"
+                    press=".onCreate"
+                    visible="{= ${ui>/activeSection} === 'review' }"
+                />
+            </OverflowToolbar>
+        </footer>
+    </Page>
+</mvc:View>
