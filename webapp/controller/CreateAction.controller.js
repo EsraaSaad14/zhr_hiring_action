@@ -1310,7 +1310,7 @@ sap.ui.define([
                 });
             },
             _applyTitleGenderFilter: function (sMinistryGender) {
-
+                var that = this;
                 var oView = this.getView();
                 var oPersonalModel = oView.getModel("personal");
                 var oTitleSelect = oView.byId("titleSelect");
@@ -1348,7 +1348,7 @@ sap.ui.define([
                     oTitleSelect.setEnabled(false);
 
                     sap.m.MessageBox.warning(
-                        this._t("cannotDetermineGender")
+                        that._t("cannotDetermineGender")
                     );
 
                     return;
@@ -1365,6 +1365,7 @@ sap.ui.define([
                 oTitleSelect.setEnabled(true);
             },
             onGetMinistryData: function () {
+                var that = this;
                 var oView = this.getView();
                 var oActionModel = oView.getModel("action");
                 var sQID = oActionModel.getProperty("/QID");
@@ -1372,7 +1373,7 @@ sap.ui.define([
 
                 if (!sQID || !/^\d{11}$/.test(sQID)) {
                     sap.m.MessageBox.error(
-                        this._t("validQid11Digits")
+                        that._t("validQid11Digits")
                     );
                     this.byId("qid").focus();
                     return;
@@ -1380,7 +1381,7 @@ sap.ui.define([
                 // Validate expiry date is entered
                 if (!dExpiryDate) {
                     sap.m.MessageBox.error(
-                        this._t("enterQidExpiryDate")
+                        that._t("enterQidExpiryDate")
                     );
                     this.byId("qidExpiryDate").focus();
                     return;
@@ -1388,7 +1389,7 @@ sap.ui.define([
                 // Validate expiry date is entered
                 if (!dExpiryDate) {
                     sap.m.MessageBox.warning(
-                        this._t("enterQidExpiryDate")
+                        that._t("enterQidExpiryDate")
                     );
                     this.byId("qidExpiryDate").focus();
                     return;
@@ -1401,7 +1402,7 @@ sap.ui.define([
 
                 if (isNaN(oExpiryDate.getTime())) {
                     sap.m.MessageBox.warning(
-                        this._t("validQidExpiryDate")
+                        that._t("validQidExpiryDate")
                     );
                     this.byId("qidExpiryDate").focus();
                     return;
@@ -1414,7 +1415,7 @@ sap.ui.define([
 
                 if (oExpiryDate < oToday) {
                     sap.m.MessageBox.error(
-                        this._t("qidExpired")
+                        that._t("qidExpired")
                     );
                     this.byId("qidExpiryDate").focus();
                     return;
@@ -1453,7 +1454,7 @@ sap.ui.define([
                         that._applyTitleGenderFilter(oData.SEX);
 
                         sap.m.MessageToast.show(
-                            this._t("ministryDataRetrieved")
+                            that._t("ministryDataRetrieved")
                         );
 
                         oView.setBusy(false);
@@ -1463,7 +1464,7 @@ sap.ui.define([
                         oView.setBusy(false);
 
                         sap.m.MessageBox.error(
-                            this._t("failedRetrieveMinistryData")
+                            that._t("failedRetrieveMinistryData")
                         );
                     }
                 });
@@ -1501,6 +1502,7 @@ sap.ui.define([
                 //}
 
                 var oView = this.getView();
+                var that = this;
 
                 var oAction = oView.getModel("action").getData();
                 var oPersonal = oView.getModel("personal").getData();
@@ -1555,7 +1557,7 @@ sap.ui.define([
                 if (aMissing.length > 0) {
                     addError(
                         "Attachments",
-                        this._t("uploadMandatoryDocuments") +
+                        that._t("uploadMandatoryDocuments") +
                         aMissing.join("\n")
                     );
                 };
@@ -1568,20 +1570,20 @@ sap.ui.define([
                 if (!oAction.MinistryDataRetrieved) {
                     addError(
                         "Ministry Data",
-                        this._t("retrieveMinistryBeforeProceeding")
+                        that._t("retrieveMinistryBeforeProceeding")
                     );
                 }
 
                 if (isEmpty(oAction.ActionType)) {
-                    addError("Action Type", this._t("actionTypeMandatory"));
+                    addError("Action Type", that._t("actionTypeMandatory"));
                 }
 
                 if (isEmpty(oAction.ActionReason)) {
-                    addError("Action Reason", this._t("actionReasonMandatory"));
+                    addError("Action Reason", that._t("actionReasonMandatory"));
                 }
 
                 if (!isValidDate(oAction.EffectiveDate)) {
-                    addError("Effective Date", this._t("validEffectiveDate"));
+                    addError("Effective Date", that._t("validEffectiveDate"));
                 }
 
                 if (isEmpty(oAction.QID)) {
@@ -1593,7 +1595,7 @@ sap.ui.define([
                 }
 
                 if (isEmpty(oOrganization.Position)) {
-                    addError("Position", this._t("positionMandatory"));
+                    addError("Position", that._t("positionMandatory"));
                 }
 
                 // =====================================================
@@ -1601,23 +1603,23 @@ sap.ui.define([
                 // =====================================================
 
                 if (isEmpty(oPersonal.Title)) {
-                    addError("Title", this._t("titleMandatory"));
+                    addError("Title", that._t("titleMandatory"));
                 }
 
                 if (isEmpty(oPersonal.CountryOfBirth)) {
-                    addError("Country of Birth", this._t("countryBirthMandatory"));
+                    addError("Country of Birth", that._t("countryBirthMandatory"));
                 }
 
                 if (isEmpty(oPersonal.MotherTongue)) {
-                    addError("Mother Tongue", this._t("motherTongueMandatory"));
+                    addError("Mother Tongue", that._t("motherTongueMandatory"));
                 }
 
                 if (isEmpty(oPersonal.Religion)) {
-                    addError("Religion", this._t("religionMandatory"));
+                    addError("Religion", that._t("religionMandatory"));
                 }
 
                 if (isEmpty(oPersonal.MaritalStatus)) {
-                    addError("Marital Status", this._t("maritalStatusMandatory"));
+                    addError("Marital Status", that._t("maritalStatusMandatory"));
                 }
 
                 // =====================================================
@@ -1630,7 +1632,7 @@ sap.ui.define([
                     if (!isValidDate(oPersonal.MarriedSince)) {
                         addError(
                             "Married Since",
-                            this._t("marriedSinceMandatory")
+                            that._t("marriedSinceMandatory")
                         );
                     }
 
@@ -1639,7 +1641,7 @@ sap.ui.define([
                     if (aWives.length === 0) {
                         addError(
                             "Spouse Information",
-                            this._t("atLeastOneWife")
+                            that._t("atLeastOneWife")
                         );
                     }
 
@@ -1703,7 +1705,7 @@ sap.ui.define([
                 if (isEmpty(oOrganization.PersonnelSubarea)) {
                     addError(
                         "Personnel Subarea",
-                        this._t("personnelSubareaMandatory")
+                        that._t("personnelSubareaMandatory")
                     );
                 }
 
@@ -1712,7 +1714,7 @@ sap.ui.define([
                 // =====================================================
 
                 if (isEmpty(oAddress.AddressType)) {
-                    addError("Address Type", this._t("addressTypeMandatory"));
+                    addError("Address Type", that._t("addressTypeMandatory"));
                 }
 
                 if (isEmpty(oAddress.StreetHouseNo)) {
@@ -1723,15 +1725,15 @@ sap.ui.define([
                 }
 
                 if (isEmpty(oAddress.PostalCode)) {
-                    addError("Postal Code", this._t("postalCodeMandatory"));
+                    addError("Postal Code", that._t("postalCodeMandatory"));
                 }
 
                 if (isEmpty(oAddress.City)) {
-                    addError("City", this._t("cityMandatory"));
+                    addError("City", that._t("cityMandatory"));
                 }
 
                 if (isEmpty(oAddress.Country)) {
-                    addError("Country / Region", this._t("countryRegionMandatory"));
+                    addError("Country / Region", that._t("countryRegionMandatory"));
                 }
 
                 // Company Housing additional fields
@@ -1740,21 +1742,21 @@ sap.ui.define([
                     if (isEmpty(oAddress.FurnitureType)) {
                         addError(
                             "Furniture Type",
-                            this._t("furnitureTypeMandatory")
+                            that._t("furnitureTypeMandatory")
                         );
                     }
 
                     if (isEmpty(oAddress.RANumber)) {
                         addError(
                             "RA Number",
-                            this._t("raNumberMandatory")
+                            that._t("raNumberMandatory")
                         );
                     }
 
                     if (isEmpty(oAddress.KahramaaNumber)) {
                         addError(
                             "Kahramaa Number",
-                            this._t("kahramaaMandatory")
+                            that._t("kahramaaMandatory")
                         );
                     }
                 }
@@ -1770,7 +1772,7 @@ sap.ui.define([
 
                     addError(
                         "Education",
-                        this._t("atLeastOneEducation")
+                        that._t("atLeastOneEducation")
                     );
 
                 } else {
@@ -1782,35 +1784,35 @@ sap.ui.define([
                         if (isEmpty(oEdu.EducationalInstitution)) {
                             addError(
                                 sPrefix + "Educational Institution",
-                                sPrefix + this._t("educationalInstitutionMandatory")
+                                sPrefix + that._t("educationalInstitutionMandatory")
                             );
                         }
 
                         if (isEmpty(oEdu.StudyType)) {
                             addError(
                                 sPrefix + "Study Type",
-                                sPrefix + this._t("studyTypeMandatory")
+                                sPrefix + that._t("studyTypeMandatory")
                             );
                         }
 
                         if (isEmpty(oEdu.BranchOfStudy)) {
                             addError(
                                 sPrefix + "Branch of Study",
-                                sPrefix + this._t("branchStudyMandatory")
+                                sPrefix + that._t("branchStudyMandatory")
                             );
                         }
 
                         if (isEmpty(oEdu.Certificate)) {
                             addError(
                                 sPrefix + "Certificate",
-                                sPrefix + this._t("certificateMandatory")
+                                sPrefix + that._t("certificateMandatory")
                             );
                         }
 
                         if (!isValidDate(oEdu.StartDate)) {
                             addError(
                                 sPrefix + "Start Date",
-                                sPrefix + this._t("startDateMandatory")
+                                sPrefix + that._t("startDateMandatory")
                             );
                         }
 
@@ -1829,7 +1831,7 @@ sap.ui.define([
                         ) {
                             addError(
                                 sPrefix + "Date Range",
-                                sPrefix + this._t("endDateBeforeStartDate")
+                                sPrefix + that._t("endDateBeforeStartDate")
                             );
                         }
 
@@ -1857,7 +1859,7 @@ sap.ui.define([
                 } else {
 
                     MessageBox.success(
-                        this._t("validationPassed")
+                        that._t("validationPassed")
                     );
 
                 }
