@@ -134,6 +134,7 @@ sap.ui.define([
                     Area: "",
                     Group: "",
                     Level: "",
+                    Loaded: false,
                     Items: []
                 }), "payments");
                 this.getView().setModel(new JSONModel({
@@ -186,7 +187,10 @@ sap.ui.define([
 
                 oModel.setProperty("/Items", aItems);
             },
-
+            onRefreshPayments: function(){
+                this._loadPayments();
+            }
+            ,
             onDeletePaymentRow: function (oEvent) {
                 var oModel = this.getView().getModel("payments");
                 var oContext = oEvent.getSource().getBindingContext("payments");
@@ -1205,7 +1209,12 @@ sap.ui.define([
                     this._refreshReviewSummary();
                 }
                 if (sSection === "payments") {
-                    this._loadPayments();
+                    //this._loadPayments();
+                    var oPaymentModel = this.getView().getModel("payments");
+
+                    if (!oPaymentModel.getProperty("/Loaded")) {
+                        this._loadPayments();
+                    }
                 }
             },
 
@@ -1303,6 +1312,7 @@ sap.ui.define([
                     error: function (oError) {
 
                         oView.byId("paymentsSection").setBusy(false);
+                        oPaymentModel.setProperty("/Loaded", false);
                         this._handleODataError(oError);
 
                     }.bind(this)
@@ -1819,7 +1829,7 @@ sap.ui.define([
                         if (!isValidDate(oEdu.EndDate)) {
                             addError(
                                 sPrefix + "End Date",
-                                sPrefix + this._t("endDateMandatory")
+                                sPrefix + that._t("endDateMandatory")
                             );
                         }
 
@@ -1874,6 +1884,7 @@ sap.ui.define([
                 var oAddress = oView.getModel("address").getData();
                 var oEducation = oView.getModel("education").getData();
                 var oAttachments = oView.getModel("attachments").getData();
+                var oPayments   = oView.getModel("payments").getData();
 
                 // Exclude UI-only Wives property from PersonalData
                 var oPersonalData = Object.assign({}, oPersonal);
@@ -1906,300 +1917,315 @@ sap.ui.define([
                     AddressData: oAddress,
                     SpouseSet: oPersonal.Wives || [],
                     EducationSet: oEducation.Educations || [],
-                    AttachmentsSet: aAttachments
-                });
-            },
+                    AttachmentsSet: aAttachments,
+                    PaymentSet: (oPayments.Items || []).map(function (oPayment) {
+                        return {
+                           Type: oPayments.Type,
+                            Area: oPayments.Area,
+                            Group: oPayments.Group,
+                            Level: oPayments.Level,
+
+                            WageType: oPayment.WageType,
+                            WageTypeText: oPayment.WageTypeText,
+                            Percentage: oPayment.Percentage,
+                            Amount: oPayment.Amount,
+                            Currency: oPayment.Currency
+                        };
+                    })
+                
+            });
+},
 
 
-            onCreate: async function () {
-                await this.onValidate();
-                var aMessages = this.getView().getModel("validation")
-                    .getProperty("/Messages");
+    onCreate: async function () {
+        await this.onValidate();
+        var aMessages = this.getView().getModel("validation")
+            .getProperty("/Messages");
 
-                if (aMessages.length == 0) {
-                    var oView = this.getView();
-                    var oModel = this.getOwnerComponent().getModel();
-                    // 3. Upload binaries and receive DOC_IDs
-                    await this._uploadPendingAttachments();
-                    var oPayload = this._buildHiringActionPayload();
-                    oPayload.EffectiveDate =
-                        this._formatDateForOData(oPayload.EffectiveDate);
+        if (aMessages.length == 0) {
+            var oView = this.getView();
+            var oModel = this.getOwnerComponent().getModel();
+            // 3. Upload binaries and receive DOC_IDs
+            await this._uploadPendingAttachments();
+            var oPayload = this._buildHiringActionPayload();
+            oPayload.EffectiveDate =
+                this._formatDateForOData(oPayload.EffectiveDate);
 
-                    oPayload.FirstHiringDate =
-                        this._formatDateForOData(oPayload.FirstHiringDate);
+            oPayload.FirstHiringDate =
+                this._formatDateForOData(oPayload.FirstHiringDate);
 
-                    oPayload.QIDExpiryDate =
-                        this._formatDateForOData(oPayload.QIDExpiryDate);
+            oPayload.QIDExpiryDate =
+                this._formatDateForOData(oPayload.QIDExpiryDate);
 
-                    oPayload.PersonalData.DateOfBirth =
-                        this._formatDateForOData(oPayload.PersonalData.DateOfBirth);
+            oPayload.PersonalData.DateOfBirth =
+                this._formatDateForOData(oPayload.PersonalData.DateOfBirth);
 
-                    oPayload.EducationSet.forEach(function (oEducation) {
-                        oEducation.StartDate =
-                            this._formatDateForOData(oEducation.StartDate);
+            oPayload.EducationSet.forEach(function (oEducation) {
+                oEducation.StartDate =
+                    this._formatDateForOData(oEducation.StartDate);
 
-                        oEducation.EndDate =
-                            this._formatDateForOData(oEducation.EndDate);
-                    }, this);
+                oEducation.EndDate =
+                    this._formatDateForOData(oEducation.EndDate);
+            }, this);
 
-                    console.log("Deep Insert Payload:", oPayload);
+            console.log("Deep Insert Payload:", oPayload);
 
 
-                    oView.setBusy(true);
+            oView.setBusy(true);
 
-                    oModel.create("/PersonnelActionSet", oPayload, {
+            oModel.create("/PersonnelActionSet", oPayload, {
 
-                        success: function (oData) {
+                success: function (oData) {
 
-                            oView.setBusy(false);
+                    oView.setBusy(false);
 
-                            sap.m.MessageBox.success(
-                                this._t("hiringActionCreated") + "\n" + this._t("requestId") + ": " +
-                                oData.RequestId
-                            );
-
-                            console.log("Created Request:", oData);
-
-                        },
-
-                        error: function (oError) {
-
-                            oView.setBusy(false);
-
-                            this._handleODataError(oError);
-
-                        }.bind(this)
-
-                    });
-                } else {
-                    sap.m.MessageBox.error(
-                        this._t("cannotSubmitReviewValidation")
+                    sap.m.MessageBox.success(
+                        this._t("hiringActionCreated") + "\n" + this._t("requestId") + ": " +
+                        oData.RequestId
                     );
 
-                }
+                    console.log("Created Request:", oData);
+
+                },
+
+                error: function (oError) {
+
+                    oView.setBusy(false);
+
+                    this._handleODataError(oError);
+
+                }.bind(this)
+
+            });
+        } else {
+            sap.m.MessageBox.error(
+                this._t("cannotSubmitReviewValidation")
+            );
+
+        }
 
 
-            },
-            ///////////////////review part//////////////////////////
+    },
+    ///////////////////review part//////////////////////////
 
-            _getSelectDescription: function (sControlId) {
-                var oSelect = this.byId(sControlId);
+    _getSelectDescription: function (sControlId) {
+        var oSelect = this.byId(sControlId);
 
-                if (!oSelect) {
-                    return "";
-                }
+        if (!oSelect) {
+            return "";
+        }
 
-                var oSelectedItem = oSelect.getSelectedItem();
+        var oSelectedItem = oSelect.getSelectedItem();
 
-                return oSelectedItem ? oSelectedItem.getText() : "";
-            },
+        return oSelectedItem ? oSelectedItem.getText() : "";
+    },
 
-            _formatReviewDate: function (vDate) {
-                if (!vDate) {
-                    return "";
-                }
+    _formatReviewDate: function (vDate) {
+        if (!vDate) {
+            return "";
+        }
 
-                var oDate = vDate instanceof Date ? vDate : new Date(vDate);
+        var oDate = vDate instanceof Date ? vDate : new Date(vDate);
 
-                if (isNaN(oDate.getTime())) {
-                    return "";
-                }
+        if (isNaN(oDate.getTime())) {
+            return "";
+        }
 
-                var iDay = String(oDate.getDate()).padStart(2, "0");
-                var iMonth = String(oDate.getMonth() + 1).padStart(2, "0");
+        var iDay = String(oDate.getDate()).padStart(2, "0");
+        var iMonth = String(oDate.getMonth() + 1).padStart(2, "0");
 
-                return iDay + "." + iMonth + "." + oDate.getFullYear();
-            },
+        return iDay + "." + iMonth + "." + oDate.getFullYear();
+    },
 
-            _getEducationSelectText: function (sContextPath, sProperty) {
-                var oContainer = this.byId("educationsContainer");
+    _getEducationSelectText: function (sContextPath, sProperty) {
+        var oContainer = this.byId("educationsContainer");
 
-                if (!oContainer) {
-                    return "";
-                }
+        if (!oContainer) {
+            return "";
+        }
 
-                var aControls = oContainer.findAggregatedObjects(true, function (oControl) {
-                    if (!oControl.isA("sap.m.Select")) {
-                        return false;
-                    }
-
-                    var oContext = oControl.getBindingContext("education");
-
-                    if (!oContext || oContext.getPath() !== sContextPath) {
-                        return false;
-                    }
-
-                    var oBinding = oControl.getBinding("selectedKey");
-
-                    return oBinding &&
-                        oBinding.getPath().split("/").pop() === sProperty;
-                });
-
-                if (!aControls.length) {
-                    return "";
-                }
-
-                var oItem = aControls[0].getSelectedItem();
-
-                return oItem ? oItem.getText() : "";
-            },
-
-            _refreshReviewSummary: function () {
-
-                var oView = this.getView();
-
-                var oAction = oView.getModel("action").getData();
-                var oPersonal = oView.getModel("personal").getData();
-                var oOrganization = oView.getModel("organization").getData();
-                var oAddress = oView.getModel("address").getData();
-                var oEducation = oView.getModel("education").getData();
-                var oAttachments = oView.getModel("attachments").getData();
-
-                var aWives = oPersonal.MaritalStatus === "1" ? (oPersonal.Wives || []) : [];
-                var aEducations = oEducation.Educations || [];
-                var aFiles = oAttachments.Attachments || [];
-
-                var aSpouseCards = aWives.map(function (oWife, i) {
-
-                    var aRows = [
-                        { Label: this._t("reviewFirstName"), Value: oWife.SpouseFirstName },
-                        { Label: this._t("reviewLastName"), Value: oWife.SpouseLastName },
-                        { Label: this._t("reviewNationality"), Value: oWife.SpouseNationality },
-                        { Label: this._t("reviewBirthDate"), Value: this._formatReviewDate(oWife.SpouseBirthDate) },
-                        { Label: this._t("reviewMarriedSince"), Value: this._formatReviewDate(oPersonal.MarriedSince) }
-                    ];
-
-                    if (oWife.SpouseNationality === "QA") {
-                        aRows.push(
-                            { Label: this._t("reviewQID"), Value: oWife.SpouseQID },
-                            { Label: this._t("reviewQIDExpiryDate"), Value: this._formatReviewDate(oWife.SpouseQIDExpDate) }
-                        );
-                    }
-
-                    return {
-                        Title: this._t("wifeNumber", [i + 1]),
-                        Rows: aRows
-                    };
-
-                }, this);
-
-                var aEducationCards = aEducations.map(function (oEdu, i) {
-
-                    var sPath = "/Educations/" + i;
-
-                    return {
-                        Title: this._t("educationNumber", [i + 1]),
-                        Rows: [
-                            { Label: this._t("reviewEducationalInstitution"), Value: oEdu.EducationalInstitution },
-                            {
-                                Label: this._t("reviewStudyType"),
-                                Value: this._getEducationSelectText(sPath, "StudyType")
-                            },
-                            {
-                                Label: this._t("reviewBranchofStudy"),
-                                Value: this._getEducationSelectText(sPath, "BranchOfStudy")
-                            },
-                            {
-                                Label: this._t("reviewCertificate"),
-                                Value: this._getEducationSelectText(sPath, "Certificate")
-                            },
-                            { Label: this._t("reviewStartDate"), Value: this._formatReviewDate(oEdu.StartDate) },
-                            { Label: this._t("reviewEndDate"), Value: this._formatReviewDate(oEdu.EndDate) }
-                        ]
-                    };
-
-                }, this);
-
-                var aAttachmentRows = aFiles.map(function (oFile) {
-                    return {
-                        Label: oFile.Description,
-                        Value: oFile.FileName || this._t("notUploaded"),
-                        Uploaded: !!oFile.FileName
-                    };
-                });
-
-                var aPersonalRows = [
-                    { Label: this._t("reviewTitle"), Value: this._getSelectDescription("titleSelect") },
-                    { Label: this._t("reviewCountryofBirth"), Value: this._getSelectDescription("countryOfBirthSelect") },
-                    { Label: this._t("reviewMotherTongue"), Value: this._getSelectDescription("motherTongueSelect") },
-                    { Label: this._t("reviewReligion"), Value: this._getSelectDescription("religionSelect") },
-                    { Label: this._t("reviewMaritalStatus"), Value: this._getSelectDescription("maritalStatusSelect") },
-                    { Label: this._t("reviewHousingAllowanceCategory"), Value: this._getSelectDescription("housingAllowanceCategory") },
-                    { Label: this._t("reviewNumberofChildren"), Value: oPersonal.NumberOfChildren },
-                    { Label: this._t("reviewMilitaryAssignment"), Value: oPersonal.MilitaryAssignment ? this._t("yes") : this._t("no") },
-                    { Label: this._t("reviewFamilyResidesinQatar"), Value: oPersonal.FamilyResidesInQatar ? this._t("yes") : this._t("no") }
-                ];
-
-                if (oPersonal.MaritalStatus === "1") {
-                    aPersonalRows.push({
-                        Label: this._t("reviewMarriedSince"),
-                        Value: this._formatReviewDate(oPersonal.MarriedSince)
-                    });
-                }
-
-                var oMinistry = oAction.MinistryData || {};
-
-                var oSummary = {
-                    ActionRows: [
-                        { Label: this._t("reviewActionType"), Value: this._getSelectDescription("actionType") },
-                        { Label: this._t("reviewActionReason"), Value: this._getSelectDescription("actionReason") },
-                        { Label: this._t("reviewEffectiveDate"), Value: this._formatReviewDate(oAction.EffectiveDate) },
-                        { Label: this._t("reviewQID"), Value: oAction.QID },
-                        { Label: this._t("reviewFirstHiringDate"), Value: this._formatReviewDate(oAction.FirstHiringDate) },
-                        { Label: this._t("reviewQIDExpiryDate"), Value: this._formatReviewDate(oAction.QIDExpiryDate) }
-                    ],
-
-                    MinistryRows: [
-                        { Label: this._t("reviewEnglishName"), Value: oMinistry.ENG_NAME1 },
-                        { Label: this._t("reviewArabicName"), Value: oMinistry.ARB_NAME1 },
-                        { Label: this._t("reviewNationality"), Value: oMinistry.NAT_CODE_TEXT_EN },
-                        { Label: this._t("reviewGender"), Value: oMinistry.SEX },
-                        { Label: this._t("reviewDateofBirth"), Value: oMinistry.BIRTH_DATE_STR }
-                    ],
-
-                    PersonalRows: aPersonalRows,
-                    Spouses: aSpouseCards,
-
-                    OrganizationRows: [
-                        { Label: this._t("reviewPersonnelArea"), Value: oOrganization.PersonnelArea },
-                        { Label: this._t("reviewPersonnelSubarea"), Value: oOrganization.PersonnelSubareaText || oOrganization.PersonnelSubarea },
-                        { Label: this._t("reviewPosition"), Value: oOrganization.PositionName || oOrganization.Position },
-                        { Label: this._t("reviewOrganizationalUnit"), Value: oOrganization.OrgUnitName || oOrganization.OrgUnit },
-                        { Label: this._t("reviewJob"), Value: oOrganization.JobName || oOrganization.Job },
-                        { Label: this._t("reviewJobCategory"), Value: oOrganization.JobCategoryName || oOrganization.JobCategory },
-                        { Label: this._t("reviewEmployeeGroup"), Value: oOrganization.EmployeeGroupName || oOrganization.EmployeeGroup },
-                        { Label: this._t("reviewEmployeeSubgroup"), Value: oOrganization.EmployeeSubgroupName || oOrganization.EmployeeSubgroup }
-                    ],
-
-                    AddressRows: [
-                        { Label: this._t("reviewAddressType"), Value: this._getSelectDescription("addressType") },
-                        { Label: this._t("reviewStreetandHouseNo"), Value: oAddress.StreetHouseNo },
-                        { Label: this._t("reviewPostalCode"), Value: oAddress.PostalCode },
-                        { Label: this._t("reviewCity"), Value: oAddress.City },
-                        { Label: this._t("reviewCountry"), Value: this._getSelectDescription("country") },
-                        { Label: this._t("reviewCompanyHousing"), Value: oAddress.CompanyHousing ? this._t("yes") : this._t("no") }
-                    ],
-
-                    CompanyHousingRows: oAddress.CompanyHousing ? [
-                        { Label: this._t("reviewFurnitureType"), Value: this._getSelectDescription("furnitureType") },
-                        { Label: this._t("reviewRANumber"), Value: oAddress.RANumber },
-                        { Label: this._t("reviewSpouseStayinginCompanyHouse"), Value: oAddress.SpouseStayingInCompanyHouse ? this._t("yes") : this._t("no") },
-                        { Label: this._t("reviewKahramaaNumber"), Value: oAddress.KahramaaNumber }
-                    ] : [],
-
-                    Educations: aEducationCards,
-                    Attachments: aAttachmentRows
-                };
-
-                var oReviewModel = oView.getModel("review");
-
-                if (!oReviewModel) {
-                    oReviewModel = new sap.ui.model.json.JSONModel({});
-                    oView.setModel(oReviewModel, "review");
-                }
-
-                oReviewModel.setData(oSummary);
+        var aControls = oContainer.findAggregatedObjects(true, function (oControl) {
+            if (!oControl.isA("sap.m.Select")) {
+                return false;
             }
+
+            var oContext = oControl.getBindingContext("education");
+
+            if (!oContext || oContext.getPath() !== sContextPath) {
+                return false;
+            }
+
+            var oBinding = oControl.getBinding("selectedKey");
+
+            return oBinding &&
+                oBinding.getPath().split("/").pop() === sProperty;
+        });
+
+        if (!aControls.length) {
+            return "";
+        }
+
+        var oItem = aControls[0].getSelectedItem();
+
+        return oItem ? oItem.getText() : "";
+    },
+
+    _refreshReviewSummary: function () {
+
+        var oView = this.getView();
+
+        var oAction = oView.getModel("action").getData();
+        var oPersonal = oView.getModel("personal").getData();
+        var oOrganization = oView.getModel("organization").getData();
+        var oAddress = oView.getModel("address").getData();
+        var oEducation = oView.getModel("education").getData();
+        var oAttachments = oView.getModel("attachments").getData();
+
+        var aWives = oPersonal.MaritalStatus === "1" ? (oPersonal.Wives || []) : [];
+        var aEducations = oEducation.Educations || [];
+        var aFiles = oAttachments.Attachments || [];
+
+        var aSpouseCards = aWives.map(function (oWife, i) {
+
+            var aRows = [
+                { Label: this._t("reviewFirstName"), Value: oWife.SpouseFirstName },
+                { Label: this._t("reviewLastName"), Value: oWife.SpouseLastName },
+                { Label: this._t("reviewNationality"), Value: oWife.SpouseNationality },
+                { Label: this._t("reviewBirthDate"), Value: this._formatReviewDate(oWife.SpouseBirthDate) },
+                { Label: this._t("reviewMarriedSince"), Value: this._formatReviewDate(oPersonal.MarriedSince) }
+            ];
+
+            if (oWife.SpouseNationality === "QA") {
+                aRows.push(
+                    { Label: this._t("reviewQID"), Value: oWife.SpouseQID },
+                    { Label: this._t("reviewQIDExpiryDate"), Value: this._formatReviewDate(oWife.SpouseQIDExpDate) }
+                );
+            }
+
+            return {
+                Title: this._t("wifeNumber", [i + 1]),
+                Rows: aRows
+            };
+
+        }, this);
+
+        var aEducationCards = aEducations.map(function (oEdu, i) {
+
+            var sPath = "/Educations/" + i;
+
+            return {
+                Title: this._t("educationNumber", [i + 1]),
+                Rows: [
+                    { Label: this._t("reviewEducationalInstitution"), Value: oEdu.EducationalInstitution },
+                    {
+                        Label: this._t("reviewStudyType"),
+                        Value: this._getEducationSelectText(sPath, "StudyType")
+                    },
+                    {
+                        Label: this._t("reviewBranchofStudy"),
+                        Value: this._getEducationSelectText(sPath, "BranchOfStudy")
+                    },
+                    {
+                        Label: this._t("reviewCertificate"),
+                        Value: this._getEducationSelectText(sPath, "Certificate")
+                    },
+                    { Label: this._t("reviewStartDate"), Value: this._formatReviewDate(oEdu.StartDate) },
+                    { Label: this._t("reviewEndDate"), Value: this._formatReviewDate(oEdu.EndDate) }
+                ]
+            };
+
+        }, this);
+
+        var aAttachmentRows = aFiles.map(function (oFile) {
+            return {
+                Label: oFile.Description,
+                Value: oFile.FileName || this._t("notUploaded"),
+                Uploaded: !!oFile.FileName
+            };
+        });
+
+        var aPersonalRows = [
+            { Label: this._t("reviewTitle"), Value: this._getSelectDescription("titleSelect") },
+            { Label: this._t("reviewCountryofBirth"), Value: this._getSelectDescription("countryOfBirthSelect") },
+            { Label: this._t("reviewMotherTongue"), Value: this._getSelectDescription("motherTongueSelect") },
+            { Label: this._t("reviewReligion"), Value: this._getSelectDescription("religionSelect") },
+            { Label: this._t("reviewMaritalStatus"), Value: this._getSelectDescription("maritalStatusSelect") },
+            { Label: this._t("reviewHousingAllowanceCategory"), Value: this._getSelectDescription("housingAllowanceCategory") },
+            { Label: this._t("reviewNumberofChildren"), Value: oPersonal.NumberOfChildren },
+            { Label: this._t("reviewMilitaryAssignment"), Value: oPersonal.MilitaryAssignment ? this._t("yes") : this._t("no") },
+            { Label: this._t("reviewFamilyResidesinQatar"), Value: oPersonal.FamilyResidesInQatar ? this._t("yes") : this._t("no") }
+        ];
+
+        if (oPersonal.MaritalStatus === "1") {
+            aPersonalRows.push({
+                Label: this._t("reviewMarriedSince"),
+                Value: this._formatReviewDate(oPersonal.MarriedSince)
+            });
+        }
+
+        var oMinistry = oAction.MinistryData || {};
+
+        var oSummary = {
+            ActionRows: [
+                { Label: this._t("reviewActionType"), Value: this._getSelectDescription("actionType") },
+                { Label: this._t("reviewActionReason"), Value: this._getSelectDescription("actionReason") },
+                { Label: this._t("reviewEffectiveDate"), Value: this._formatReviewDate(oAction.EffectiveDate) },
+                { Label: this._t("reviewQID"), Value: oAction.QID },
+                { Label: this._t("reviewFirstHiringDate"), Value: this._formatReviewDate(oAction.FirstHiringDate) },
+                { Label: this._t("reviewQIDExpiryDate"), Value: this._formatReviewDate(oAction.QIDExpiryDate) }
+            ],
+
+            MinistryRows: [
+                { Label: this._t("reviewEnglishName"), Value: oMinistry.ENG_NAME1 },
+                { Label: this._t("reviewArabicName"), Value: oMinistry.ARB_NAME1 },
+                { Label: this._t("reviewNationality"), Value: oMinistry.NAT_CODE_TEXT_EN },
+                { Label: this._t("reviewGender"), Value: oMinistry.SEX },
+                { Label: this._t("reviewDateofBirth"), Value: oMinistry.BIRTH_DATE_STR }
+            ],
+
+            PersonalRows: aPersonalRows,
+            Spouses: aSpouseCards,
+
+            OrganizationRows: [
+                { Label: this._t("reviewPersonnelArea"), Value: oOrganization.PersonnelArea },
+                { Label: this._t("reviewPersonnelSubarea"), Value: oOrganization.PersonnelSubareaText || oOrganization.PersonnelSubarea },
+                { Label: this._t("reviewPosition"), Value: oOrganization.PositionName || oOrganization.Position },
+                { Label: this._t("reviewOrganizationalUnit"), Value: oOrganization.OrgUnitName || oOrganization.OrgUnit },
+                { Label: this._t("reviewJob"), Value: oOrganization.JobName || oOrganization.Job },
+                { Label: this._t("reviewJobCategory"), Value: oOrganization.JobCategoryName || oOrganization.JobCategory },
+                { Label: this._t("reviewEmployeeGroup"), Value: oOrganization.EmployeeGroupName || oOrganization.EmployeeGroup },
+                { Label: this._t("reviewEmployeeSubgroup"), Value: oOrganization.EmployeeSubgroupName || oOrganization.EmployeeSubgroup }
+            ],
+
+            AddressRows: [
+                { Label: this._t("reviewAddressType"), Value: this._getSelectDescription("addressType") },
+                { Label: this._t("reviewStreetandHouseNo"), Value: oAddress.StreetHouseNo },
+                { Label: this._t("reviewPostalCode"), Value: oAddress.PostalCode },
+                { Label: this._t("reviewCity"), Value: oAddress.City },
+                { Label: this._t("reviewCountry"), Value: this._getSelectDescription("country") },
+                { Label: this._t("reviewCompanyHousing"), Value: oAddress.CompanyHousing ? this._t("yes") : this._t("no") }
+            ],
+
+            CompanyHousingRows: oAddress.CompanyHousing ? [
+                { Label: this._t("reviewFurnitureType"), Value: this._getSelectDescription("furnitureType") },
+                { Label: this._t("reviewRANumber"), Value: oAddress.RANumber },
+                { Label: this._t("reviewSpouseStayinginCompanyHouse"), Value: oAddress.SpouseStayingInCompanyHouse ? this._t("yes") : this._t("no") },
+                { Label: this._t("reviewKahramaaNumber"), Value: oAddress.KahramaaNumber }
+            ] : [],
+
+            Educations: aEducationCards,
+            Attachments: aAttachmentRows
+        };
+
+        var oReviewModel = oView.getModel("review");
+
+        if (!oReviewModel) {
+            oReviewModel = new sap.ui.model.json.JSONModel({});
+            oView.setModel(oReviewModel, "review");
+        }
+
+        oReviewModel.setData(oSummary);
+    }
 
 
             // onClear: function () {
@@ -2238,5 +2264,5 @@ sap.ui.define([
             //         .setProperty("/Messages", []);
             // }
         }
-    );
+);
 });
