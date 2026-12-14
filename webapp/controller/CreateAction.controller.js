@@ -2515,10 +2515,34 @@ sap.ui.define([
             },
             ///////////////////review part//////////////////////////
 
+            _getSelectDescription: function (sControlId) {
+                var oSelect = this.byId(sControlId);
 
+                if (!oSelect) {
+                    return "";
+                }
 
-    _getSelectDescription: function (sControlId) {
-        var oSelect = this.byId(sControlId);
+                var oSelectedItem = oSelect.getSelectedItem();
+
+                return oSelectedItem ? oSelectedItem.getText() : "";
+            },
+
+            _formatReviewDate: function (vDate) {
+                if (!vDate) {
+                    return "";
+                }
+
+                var oDate = vDate instanceof Date ? vDate : new Date(vDate);
+
+                if (isNaN(oDate.getTime())) {
+                    return "";
+                }
+
+                var iDay = String(oDate.getDate()).padStart(2, "0");
+                var iMonth = String(oDate.getMonth() + 1).padStart(2, "0");
+
+                return iDay + "." + iMonth + "." + oDate.getFullYear();
+            },
 
             _getEducationSelectText: function (sContextPath, sProperty) {
                 return this._getRepeatedSelectText("educationsContainer", "education", sContextPath, sProperty);
@@ -2528,10 +2552,14 @@ sap.ui.define([
             _getRepeatedSelectText: function (sContainerId, sModelName, sContextPath, sProperty) {
                 var oContainer = this.byId(sContainerId);
 
-        var oSelectedItem = oSelect.getSelectedItem();
+                if (!oContainer) {
+                    return "";
+                }
 
-        return oSelectedItem ? oSelectedItem.getText() : "";
-    },
+                var aControls = oContainer.findAggregatedObjects(true, function (oControl) {
+                    if (!oControl.isA("sap.m.Select")) {
+                        return false;
+                    }
 
                     var oContext = oControl.getBindingContext(sModelName);
 
@@ -2539,75 +2567,20 @@ sap.ui.define([
                         return false;
                     }
 
-        var oDate = vDate instanceof Date ? vDate : new Date(vDate);
+                    var oBinding = oControl.getBinding("selectedKey");
 
-        if (isNaN(oDate.getTime())) {
-            return "";
-        }
+                    return oBinding &&
+                        oBinding.getPath().split("/").pop() === sProperty;
+                });
 
-        var iDay = String(oDate.getDate()).padStart(2, "0");
-        var iMonth = String(oDate.getMonth() + 1).padStart(2, "0");
+                if (!aControls.length) {
+                    return "";
+                }
 
-        return iDay + "." + iMonth + "." + oDate.getFullYear();
-    },
+                var oItem = aControls[0].getSelectedItem();
 
-    _getEducationSelectText: function (sContextPath, sProperty) {
-        var oContainer = this.byId("educationsContainer");
-
-        if (!oContainer) {
-            return "";
-        }
-
-        var aControls = oContainer.findAggregatedObjects(true, function (oControl) {
-            if (!oControl.isA("sap.m.Select")) {
-                return false;
-            }
-
-            var oContext = oControl.getBindingContext("education");
-           if (!oContext || oContext.getPath() !== sContextPath) {
-                return false;
-            }
-
-                var aWives = oPersonal.MaritalStatus === "1" ? (oPersonal.Wives || []) : [];
-                var aEducations = oEducation.Educations || [];
-                var aFiles = oAttachments.Attachments || [];
-
-                var aSpouseCards = aWives.map(function (oWife, i) {
-
-                    var aRows = [
-                        { Label: this._t("reviewFirstName"), Value: oWife.SpouseFirstName },
-                        { Label: this._t("reviewLastName"), Value: oWife.SpouseLastName },
-                        {
-                            Label: this._t("reviewNationality"),
-                            Value: this._getRepeatedSelectText("wivesContainer", "personal", "/Wives/" + i, "SpouseNationality") ||
-                                oWife.SpouseNationality
-                        },
-                        { Label: this._t("reviewBirthDate"), Value: this._formatReviewDate(oWife.SpouseBirthDate) },
-                        { Label: this._t("reviewMarriedSince"), Value: this._formatReviewDate(oPersonal.MarriedSince) }
-                    ];
-
-                    if (oWife.SpouseNationality === "QA") {
-                        aRows.push(
-                            { Label: this._t("reviewQID"), Value: oWife.SpouseQID },
-                            { Label: this._t("reviewQIDExpiryDate"), Value: this._formatReviewDate(oWife.SpouseQIDExpDate) }
-                        );
-                    }
-           
-
-            var oBinding = oControl.getBinding("selectedKey");
-
-            return oBinding &&
-                oBinding.getPath().split("/").pop() === sProperty;
-        });
-
-        if (!aControls.length) {
-            return "";
-        }
-
-        var oItem = aControls[0].getSelectedItem();
-
-        return oItem ? oItem.getText() : "";
-    },
+                return oItem ? oItem.getText() : "";
+            },
 
             _refreshReviewSummary: function () {
 
@@ -2847,5 +2820,5 @@ sap.ui.define([
             //         .setProperty("/Messages", []);
             // }
         }
-);
+    );
 });
