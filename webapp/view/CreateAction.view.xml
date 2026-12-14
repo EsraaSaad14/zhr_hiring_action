@@ -53,7 +53,7 @@
                         <!-- <content> -->
                         <VBox class="sapUiTinyMargin">
                             <Title
-                                text="{action>/MinistryData/QID_NUM}"
+                                text="{action>/MinistryData/QID}"
                                 level="H4"
                             />
 
@@ -85,7 +85,7 @@
                                 >
                                     <Label text="{i18n>nationality}" />
                                     <Text
-                                        text="{action>/MinistryData/NAT_CODE_TEXT_EN}"
+                                        text="{action>/MinistryData/NationalityText}"
                                     />
                                 </VBox>
 
@@ -93,7 +93,7 @@
                                     class="sapUiSmallMarginEnd sapUiTinyMarginBottom"
                                 >
                                     <Label text="{i18n>gender}" />
-                                    <Text text="{action>/MinistryData/SEX}" />
+                                    <Text text="{action>/MinistryData/GenderText}" />
                                 </VBox>
 
                                 <VBox
@@ -110,7 +110,7 @@
                                 >
                                     <Label text="{i18n>qidExpiryDate}" />
                                     <Text
-                                        text="{action>/MinistryData/ExpiryDate}"
+                                        text="{action>/MinistryData/ExpiryDateText}"
                                     />
                                 </VBox>
                             </HBox>
@@ -207,6 +207,45 @@
                                 <core:CustomData
                                     key="section"
                                     value="payments"
+                                />
+                            </customData>
+                        </StandardListItem>
+                        <StandardListItem
+                            title="{i18n>bankDetails}"
+                            icon="sap-icon://loan"
+                            type="Active"
+                            press=".onSectionPress"
+                        >
+                            <customData>
+                                <core:CustomData
+                                    key="section"
+                                    value="bank"
+                                />
+                            </customData>
+                        </StandardListItem>
+                        <StandardListItem
+                            title="{i18n>communication}"
+                            icon="sap-icon://iphone"
+                            type="Active"
+                            press=".onSectionPress"
+                        >
+                            <customData>
+                                <core:CustomData
+                                    key="section"
+                                    value="communication"
+                                />
+                            </customData>
+                        </StandardListItem>
+                        <StandardListItem
+                            title="{i18n>contractSchedule}"
+                            icon="sap-icon://work-history"
+                            type="Active"
+                            press=".onSectionPress"
+                        >
+                            <customData>
+                                <core:CustomData
+                                    key="section"
+                                    value="contractSchedule"
                                 />
                             </customData>
                         </StandardListItem>
@@ -637,19 +676,16 @@
                                                     <Select
                                                         selectedKey="{personal>SpouseNationality}"
                                                         width="100%"
-                                                        select=".onSpouseNationalityChange"
+                                                        forceSelection="false"
+                                                        items="{
+                                                            path: '/NationalitySet',
+                                                            templateShareable: false
+                                                        }"
+                                                        change=".onSpouseNationalityChange"
                                                     >
                                                         <core:Item
-                                                            key=""
-                                                            text="{i18n>selectNationality}"
-                                                        />
-                                                        <core:Item
-                                                            key="QA"
-                                                            text="{i18n>qatari}"
-                                                        />
-                                                        <core:Item
-                                                            key="NON_QATARI"
-                                                            text="{i18n>nonQatari}"
+                                                            key="{Code}"
+                                                            text="{NationalityDesc}"
                                                         />
                                                     </Select>
 
@@ -869,10 +905,24 @@
                                 columnsM="2"
                             >
                                 <Label text="{i18n>type}" />
-                                <Input
+                                <!-- <Input
                                     id="paymentType"
                                     value="{payments>/Type}"
-                                />
+                                /> -->
+
+                                  <ComboBox
+                                    id="paymentType"
+                                    selectedKey="{payments>/Type}"
+                                    items="{ path: '/PayScaleTypeSet', templateShareable: false }"
+                                    showClearIcon="true"
+                                    placeholder="{i18n>PleaseSelectPayScaleType}"
+                                    change=".onPayScaleTypeChange"
+                                >
+                                    <core:Item
+                                        key="{Code}"
+                                        text="{PayScaleTypeDesc}"
+                                    />
+                                </ComboBox>
 
                                 <Label text="{i18n>area}" />
                                 <Input
@@ -973,6 +1023,282 @@
                                     </ColumnListItem>
                                 </items>
                             </Table>
+                        </Panel>
+                    </VBox>
+
+                    <!-- Bank Details Section -->
+                    <VBox
+                        id="bankSection"
+                        visible="{= ${ui>/activeSection} === 'bank' }"
+                    >
+                        <Panel headerText="{i18n>bankDetails}">
+                            <MessageStrip
+                                text="{i18n>bankDetailsInfo}"
+                                type="Information"
+                                showIcon="true"
+                                class="sapUiSmallMarginBottom"
+                            />
+                            <f:SimpleForm
+                                editable="true"
+                                layout="ResponsiveGridLayout"
+                                labelSpanXL="3"
+                                labelSpanL="3"
+                                labelSpanM="4"
+                                labelSpanS="12"
+                                columnsL="1"
+                                columnsM="1"
+                            >
+                                <Label
+                                    text="{i18n>bankKey}"
+                                    required="{= !!${bank>/BankKey} || !!${bank>/AccountNumber} || !!${bank>/IBAN} }"
+                                />
+                                <ComboBox
+                                    id="bankKey"
+                                    selectedKey="{bank>/BankKey}"
+                                    items="{ path: '/BankKeySet', templateShareable: false }"
+                                    showClearIcon="true"
+                                    placeholder="{i18n>selectBank}"
+                                    change=".onBankKeyChange"
+                                >
+                                    <core:Item
+                                        key="{Code}"
+                                        text="{BankDesc}"
+                                    />
+                                </ComboBox>
+
+                                <Label
+                                    text="{i18n>accountNumber}"
+                                    required="{= !!${bank>/BankKey} &amp;&amp; !${bank>/IBAN} }"
+                                />
+                                <Input
+                                    id="accountNumber"
+                                    value="{bank>/AccountNumber}"
+                                    maxLength="18"
+                                />
+
+                                <Label
+                                    text="{i18n>iban}"
+                                    required="{= !!${bank>/BankKey} &amp;&amp; !${bank>/AccountNumber} }"
+                                />
+                                <Input
+                                    id="iban"
+                                    value="{bank>/IBAN}"
+                                    maxLength="34"
+                                    placeholder="{i18n>ibanPlaceholder}"
+                                    liveChange=".onIbanLiveChange"
+                                />
+                            </f:SimpleForm>
+                        </Panel>
+                    </VBox>
+
+                    <!-- Communication Section -->
+                    <VBox
+                        id="communicationSection"
+                        visible="{= ${ui>/activeSection} === 'communication' }"
+                    >
+                        <Panel headerText="{i18n>communication}">
+                            <MessageStrip
+                                text="{i18n>communicationInfo}"
+                                type="Information"
+                                showIcon="true"
+                                class="sapUiSmallMarginBottom"
+                            />
+                            <f:SimpleForm
+                                editable="true"
+                                layout="ResponsiveGridLayout"
+                                labelSpanXL="3"
+                                labelSpanL="3"
+                                labelSpanM="4"
+                                labelSpanS="12"
+                                columnsL="1"
+                                columnsM="1"
+                            >
+                                <Label
+                                    text="{i18n>mobileNumber}"
+                                    required="true"
+                                />
+                                <Input
+                                    id="commMobile"
+                                    value="{communication>/Mobile}"
+                                    type="Tel"
+                                    maxLength="15"
+                                    placeholder="{i18n>phonePlaceholder}"
+                                    liveChange=".onPhoneLiveChange"
+                                />
+
+                                <Label text="{i18n>email}" />
+                                <Input
+                                    id="commEmail"
+                                    value="{communication>/Email}"
+                                    type="Email"
+                                    maxLength="241"
+                                    placeholder="{i18n>emailPlaceholder}"
+                                    change=".onEmailChange"
+                                />
+
+                                <Label text="{i18n>emergencyNumber}" />
+                                <Input
+                                    id="commEmergency"
+                                    value="{communication>/Emergency}"
+                                    type="Tel"
+                                    maxLength="15"
+                                    placeholder="{i18n>phonePlaceholder}"
+                                    liveChange=".onPhoneLiveChange"
+                                />
+                            </f:SimpleForm>
+                        </Panel>
+                    </VBox>
+
+                    <!-- Contract & Work Schedule Section -->
+                    <VBox
+                        id="contractScheduleSection"
+                        visible="{= ${ui>/activeSection} === 'contractSchedule' }"
+                    >
+                        <!-- Contract -->
+                        <Panel headerText="{i18n>contract}">
+                            <f:SimpleForm
+                                editable="true"
+                                layout="ResponsiveGridLayout"
+                                labelSpanXL="3"
+                                labelSpanL="3"
+                                labelSpanM="4"
+                                labelSpanS="12"
+                                columnsL="1"
+                                columnsM="1"
+                            >
+                                <Label
+                                    text="{i18n>contractType}"
+                                    required="true"
+                                />
+                                <ComboBox
+                                    id="contractType"
+                                    selectedKey="{employment>/ContractType}"
+                                    items="{ path: '/ContractTypeSet', templateShareable: false }"
+                                    placeholder="{i18n>selectFromListPlaceholder}"
+                                    change=".onComboValidate"
+                                >
+                                    <core:Item
+                                        key="{Code}"
+                                        text="{ContractTypeDesc}"
+                                    />
+                                </ComboBox>
+
+                                <Label text="{i18n>probationPeriod}" />
+                                <Input
+                                    id="probationPeriod"
+                                    value="{employment>/ProbationPeriod}"
+                                    maxLength="3"
+                                    width="8rem"
+                                    liveChange=".onProbationPeriodLiveChange"
+                                />
+
+                                <Label
+                                    text="{i18n>probationUnit}"
+                                    required="{= !!${employment>/ProbationPeriod} &amp;&amp; ${employment>/ProbationPeriod} !== '0' }"
+                                />
+                                <ComboBox
+                                    id="probationUnit"
+                                    selectedKey="{employment>/ProbationUnit}"
+                                    items="{ path: '/TimeUnitSet', templateShareable: false }"
+                                    showClearIcon="true"
+                                    placeholder="{i18n>selectFromListPlaceholder}"
+                                    change=".onComboValidate"
+                                >
+                                    <core:Item
+                                        key="{Code}"
+                                        text="{TimeUnitDesc}"
+                                    />
+                                </ComboBox>
+
+                                <Label text="{i18n>contractEndDate}" />
+                                <DatePicker
+                                    id="contractEndDate"
+                                    dateValue="{employment>/ContractEndDate}"
+                                    displayFormat="dd/MM/yyyy"
+                                    minDate="{action>/EffectiveDate}"
+                                    placeholder="{i18n>contractEndDateHint}"
+                                />
+                            </f:SimpleForm>
+                        </Panel>
+
+                        <!-- Work Schedule -->
+                        <Panel
+                            headerText="{i18n>workSchedule}"
+                            class="sapUiSmallMarginTop"
+                        >
+                            <MessageStrip
+                                text="{i18n>workScheduleNeedsOrgData}"
+                                type="Warning"
+                                showIcon="true"
+                                visible="{employment>/MissingOrgData}"
+                                class="sapUiSmallMarginBottom"
+                            />
+                            <f:SimpleForm
+                                editable="true"
+                                layout="ResponsiveGridLayout"
+                                labelSpanXL="3"
+                                labelSpanL="3"
+                                labelSpanM="4"
+                                labelSpanS="12"
+                                columnsL="1"
+                                columnsM="1"
+                            >
+                                <Label
+                                    text="{i18n>workScheduleRule}"
+                                    required="true"
+                                />
+                                <ComboBox
+                                    id="workSchedule"
+                                    selectedKey="{employment>/WorkSchedule}"
+                                    items="{ path: 'employment>/Rules', templateShareable: false }"
+                                    placeholder="{i18n>selectFromListPlaceholder}"
+                                    change=".onWorkScheduleChange"
+                                >
+                                    <core:Item
+                                        key="{employment>Code}"
+                                        text="{employment>Code} - {employment>WorkScheduleDesc}"
+                                    />
+                                </ComboBox>
+
+                                <Label text="{i18n>timeMgmtStatus}" />
+                                <ComboBox
+                                    id="timeMgmtStatus"
+                                    selectedKey="{employment>/TimeMgmtStatus}"
+                                    items="{ path: '/TimeMgmtStatusSet', templateShareable: false }"
+                                    showClearIcon="true"
+                                    placeholder="{i18n>selectFromListPlaceholder}"
+                                    change=".onComboValidate"
+                                >
+                                    <core:Item
+                                        key="{Code}"
+                                        text="{Code} - {TimeMgmtStatusDesc}"
+                                    />
+                                </ComboBox>
+
+                                <Label
+                                    text="{i18n>employmentPct}"
+                                    required="true"
+                                />
+                                <StepInput
+                                    id="employmentPct"
+                                    value="{employment>/EmploymentPct}"
+                                    min="1"
+                                    max="100"
+                                    step="1"
+                                    width="10rem"
+                                    description="%"
+                                    change=".onEmploymentPctChange"
+                                />
+
+                                <Label text="{i18n>dailyHours}" />
+                                <Text text="{= ${employment>/DailyHours} || '-' }" />
+
+                                <Label text="{i18n>weeklyHours}" />
+                                <Text text="{= ${employment>/WeeklyHours} || '-' }" />
+
+                                <Label text="{i18n>monthlyHours}" />
+                                <Text text="{= ${employment>/MonthlyHours} || '-' }" />
+                            </f:SimpleForm>
                         </Panel>
                     </VBox>
 
@@ -1607,6 +1933,120 @@
                         >
                             <VBox
                                 items="{review>/OrganizationRows}"
+                                class="sapUiSmallMargin"
+                            >
+                                <items>
+                                    <HBox
+                                        alignItems="Center"
+                                        class="reviewRow"
+                                    >
+                                        <Label
+                                            text="{review>Label}"
+                                            width="13rem"
+                                        />
+                                        <Text
+                                            text="{review>Value}"
+                                            wrapping="true"
+                                        />
+                                    </HBox>
+                                </items>
+                            </VBox>
+                        </Panel>
+
+                        <!-- Bank Details -->
+                        <Panel
+                            headerText="{i18n>bankDetails}"
+                            class="sapUiSmallMarginBottom"
+                        >
+                            <MessageStrip
+                                text="{i18n>noBankDetailsWarning}"
+                                type="Warning"
+                                showIcon="true"
+                                visible="{= !!${review>/BankEmpty} }"
+                                class="sapUiSmallMargin"
+                            />
+                            <VBox
+                                items="{review>/BankRows}"
+                                class="sapUiSmallMargin"
+                            >
+                                <items>
+                                    <HBox
+                                        alignItems="Center"
+                                        class="reviewRow"
+                                    >
+                                        <Label
+                                            text="{review>Label}"
+                                            width="13rem"
+                                        />
+                                        <Text
+                                            text="{review>Value}"
+                                            wrapping="true"
+                                        />
+                                    </HBox>
+                                </items>
+                            </VBox>
+                        </Panel>
+
+                        <!-- Communication -->
+                        <Panel
+                            headerText="{i18n>communication}"
+                            class="sapUiSmallMarginBottom"
+                        >
+                            <VBox
+                                items="{review>/CommRows}"
+                                class="sapUiSmallMargin"
+                            >
+                                <items>
+                                    <HBox
+                                        alignItems="Center"
+                                        class="reviewRow"
+                                    >
+                                        <Label
+                                            text="{review>Label}"
+                                            width="13rem"
+                                        />
+                                        <Text
+                                            text="{review>Value}"
+                                            wrapping="true"
+                                        />
+                                    </HBox>
+                                </items>
+                            </VBox>
+                        </Panel>
+
+                        <!-- Contract & Work Schedule -->
+                        <Panel
+                            headerText="{i18n>contract}"
+                            class="sapUiSmallMarginBottom"
+                        >
+                            <VBox
+                                items="{review>/ContractRows}"
+                                class="sapUiSmallMargin"
+                            >
+                                <items>
+                                    <HBox
+                                        alignItems="Center"
+                                        class="reviewRow"
+                                    >
+                                        <Label
+                                            text="{review>Label}"
+                                            width="13rem"
+                                        />
+                                        <Text
+                                            text="{review>Value}"
+                                            wrapping="true"
+                                        />
+                                    </HBox>
+                                </items>
+                            </VBox>
+                        </Panel>
+
+                        <Panel
+                            headerText="{i18n>workSchedule}"
+                            class="sapUiSmallMarginBottom"
+                        >
+                            <VBox
+                                items="{review>/ScheduleRows}"
                                 class="sapUiSmallMargin"
                             >
                                 <items>
