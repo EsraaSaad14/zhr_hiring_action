@@ -893,7 +893,7 @@
                         id="paymentsSection"
                         visible="{= ${ui>/activeSection} === 'payments' }"
                     >
-                        <Panel headerText="{i18n>payments}">
+                        <Panel headerText="{i18n>Payments}">
                             <f:SimpleForm
                                 editable="true"
                                 layout="ResponsiveGridLayout"
@@ -924,19 +924,19 @@
                                     />
                                 </ComboBox>
 
-                                <Label text="{i18n>area}" />
+                                <Label text="{i18n>Area}" />
                                 <Input
                                     id="paymentArea"
                                     value="{payments>/Area}"
                                 />
 
-                                <Label text="{i18n>group}" />
+                                <Label text="{i18n>Group}" />
                                 <Input
                                     id="paymentGroup"
                                     value="{payments>/Group}"
                                 />
 
-                                <Label text="{i18n>level}" />
+                                <Label text="{i18n>Level}" />
                                 <Input
                                     id="paymentLevel"
                                     value="{payments>/Level}"
@@ -945,12 +945,12 @@
                         </Panel>
 
                         <Panel
-                            headerText="{i18n>paymentDetails}"
+                            headerText="{i18n>PaymentDetails}"
                             class="sapUiSmallMarginTop"
                         >
                             <Toolbar>
                                 <Title
-                                    text="{i18n>wageTypes}"
+                                    text="{i18n>WageTypes}"
                                     level="H4"
                                 />
                                 <ToolbarSpacer />
@@ -959,6 +959,12 @@
                                     icon="sap-icon://add"
                                     type="Emphasized"
                                     press=".onAddPaymentRow"
+                                />
+                                 <Button
+                                    text="{i18n>Refresh}"
+                                    icon="sap-icon://refresh"
+                                    type="Emphasized"
+                                    press=".onRefreshPayments"
                                 />
                             </Toolbar>
 
@@ -1003,11 +1009,11 @@
                                             />
                                             <Input
                                                 value="{payments>Percentage}"
-                                                type="Number"
+                                             
                                             />
                                             <Input
                                                 value="{payments>Amount}"
-                                                type="Number"
+                                               
                                             />
                                             <Input
                                                 value="{payments>Currency}"

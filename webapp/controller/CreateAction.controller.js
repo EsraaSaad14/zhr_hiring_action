@@ -154,6 +154,7 @@ sap.ui.define([
                     Area: "",
                     Group: "",
                     Level: "",
+                    Loaded: false,
                     Items: []
                 }), "payments");
                 this.getView().setModel(new JSONModel({
@@ -234,7 +235,10 @@ sap.ui.define([
 
                 oModel.setProperty("/Items", aItems);
             },
-
+            onRefreshPayments: function(){
+                this._loadPayments();
+            }
+            ,
             onDeletePaymentRow: function (oEvent) {
                 var oModel = this.getView().getModel("payments");
                 var oContext = oEvent.getSource().getBindingContext("payments");
@@ -1253,7 +1257,12 @@ sap.ui.define([
                     this._refreshReviewSummary();
                 }
                 if (sSection === "payments") {
-                    this._loadPayments();
+                    //this._loadPayments();
+                    var oPaymentModel = this.getView().getModel("payments");
+
+                    if (!oPaymentModel.getProperty("/Loaded")) {
+                        this._loadPayments();
+                    }
                 }
                 if (sSection === "contractSchedule") {
                     this._onEnterContractSchedule();
@@ -1355,6 +1364,7 @@ sap.ui.define([
                     error: function (oError) {
 
                         oView.byId("paymentsSection").setBusy(false);
+                        oPaymentModel.setProperty("/Loaded", false);
                         this._handleODataError(oError);
 
                     }.bind(this)
@@ -1362,7 +1372,7 @@ sap.ui.define([
                 });
             },
             _applyTitleGenderFilter: function (sMinistryGender) {
-
+                var that = this;
                 var oView = this.getView();
                 var oPersonalModel = oView.getModel("personal");
                 var oTitleSelect = oView.byId("titleSelect");
@@ -1400,7 +1410,7 @@ sap.ui.define([
                     oTitleSelect.setEnabled(false);
 
                     sap.m.MessageBox.warning(
-                        this._t("cannotDetermineGender")
+                        that._t("cannotDetermineGender")
                     );
 
                     return;
@@ -1417,6 +1427,7 @@ sap.ui.define([
                 oTitleSelect.setEnabled(true);
             },
             onGetMinistryData: function () {
+                var that = this;
                 var oView = this.getView();
                 var oActionModel = oView.getModel("action");
                 var sQID = oActionModel.getProperty("/QID");
@@ -1424,7 +1435,7 @@ sap.ui.define([
 
                 if (!sQID || !/^\d{11}$/.test(sQID)) {
                     sap.m.MessageBox.error(
-                        this._t("validQid11Digits")
+                        that._t("validQid11Digits")
                     );
                     this.byId("qid").focus();
                     return;
@@ -1432,7 +1443,7 @@ sap.ui.define([
                 // Validate expiry date is entered
                 if (!dExpiryDate) {
                     sap.m.MessageBox.error(
-                        this._t("enterQidExpiryDate")
+                        that._t("enterQidExpiryDate")
                     );
                     this.byId("qidExpiryDate").focus();
                     return;
@@ -1440,7 +1451,7 @@ sap.ui.define([
                 // Validate expiry date is entered
                 if (!dExpiryDate) {
                     sap.m.MessageBox.warning(
-                        this._t("enterQidExpiryDate")
+                        that._t("enterQidExpiryDate")
                     );
                     this.byId("qidExpiryDate").focus();
                     return;
@@ -1453,7 +1464,7 @@ sap.ui.define([
 
                 if (isNaN(oExpiryDate.getTime())) {
                     sap.m.MessageBox.warning(
-                        this._t("validQidExpiryDate")
+                        that._t("validQidExpiryDate")
                     );
                     this.byId("qidExpiryDate").focus();
                     return;
@@ -1466,7 +1477,7 @@ sap.ui.define([
 
                 if (oExpiryDate < oToday) {
                     sap.m.MessageBox.error(
-                        this._t("qidExpired")
+                        that._t("qidExpired")
                     );
                     this.byId("qidExpiryDate").focus();
                     return;
@@ -1589,6 +1600,7 @@ sap.ui.define([
                 //}
 
                 var oView = this.getView();
+                var that = this;
 
                 var oAction = oView.getModel("action").getData();
                 var oPersonal = oView.getModel("personal").getData();
@@ -1985,7 +1997,7 @@ sap.ui.define([
                 } else {
 
                     MessageBox.success(
-                        this._t("validationPassed")
+                        that._t("validationPassed")
                     );
 
                 }
@@ -2307,6 +2319,7 @@ sap.ui.define([
                 var oAddress = oView.getModel("address").getData();
                 var oEducation = oView.getModel("education").getData();
                 var oAttachments = oView.getModel("attachments").getData();
+                var oPayments   = oView.getModel("payments").getData();
 
                 // Exclude UI-only Wives property from PersonalData
                 var oPersonalData = Object.assign({}, oPersonal);
@@ -2339,7 +2352,21 @@ sap.ui.define([
                     AddressData: oAddress,
                     SpouseSet: oPersonal.Wives || [],
                     EducationSet: oEducation.Educations || [],
-                    AttachmentsSet: aAttachments
+                    AttachmentsSet: aAttachments,
+                    PaymentSet: (oPayments.Items || []).map(function (oPayment) {
+                        return {
+                            Type: oPayments.Type,
+                            Area: oPayments.Area,
+                            Group: oPayments.Group,
+                            Level: oPayments.Level,
+
+                            WageType: oPayment.WageType,
+                            WageTypeText: oPayment.WageTypeText,
+                            Percentage: oPayment.Percentage,
+                            Amount: oPayment.Amount,
+                            Currency: oPayment.Currency
+                        };
+                    })
                 },
                 SEND_BANK_DATA ? { BankData: this._buildBankPayload() } : {},
                 SEND_COMM_DATA ? { CommData: this._buildCommPayload() } : {},
@@ -2488,34 +2515,10 @@ sap.ui.define([
             },
             ///////////////////review part//////////////////////////
 
-            _getSelectDescription: function (sControlId) {
-                var oSelect = this.byId(sControlId);
 
-                if (!oSelect) {
-                    return "";
-                }
 
-                var oSelectedItem = oSelect.getSelectedItem();
-
-                return oSelectedItem ? oSelectedItem.getText() : "";
-            },
-
-            _formatReviewDate: function (vDate) {
-                if (!vDate) {
-                    return "";
-                }
-
-                var oDate = vDate instanceof Date ? vDate : new Date(vDate);
-
-                if (isNaN(oDate.getTime())) {
-                    return "";
-                }
-
-                var iDay = String(oDate.getDate()).padStart(2, "0");
-                var iMonth = String(oDate.getMonth() + 1).padStart(2, "0");
-
-                return iDay + "." + iMonth + "." + oDate.getFullYear();
-            },
+    _getSelectDescription: function (sControlId) {
+        var oSelect = this.byId(sControlId);
 
             _getEducationSelectText: function (sContextPath, sProperty) {
                 return this._getRepeatedSelectText("educationsContainer", "education", sContextPath, sProperty);
@@ -2525,14 +2528,10 @@ sap.ui.define([
             _getRepeatedSelectText: function (sContainerId, sModelName, sContextPath, sProperty) {
                 var oContainer = this.byId(sContainerId);
 
-                if (!oContainer) {
-                    return "";
-                }
+        var oSelectedItem = oSelect.getSelectedItem();
 
-                var aControls = oContainer.findAggregatedObjects(true, function (oControl) {
-                    if (!oControl.isA("sap.m.Select")) {
-                        return false;
-                    }
+        return oSelectedItem ? oSelectedItem.getText() : "";
+    },
 
                     var oContext = oControl.getBindingContext(sModelName);
 
@@ -2540,20 +2539,75 @@ sap.ui.define([
                         return false;
                     }
 
-                    var oBinding = oControl.getBinding("selectedKey");
+        var oDate = vDate instanceof Date ? vDate : new Date(vDate);
 
-                    return oBinding &&
-                        oBinding.getPath().split("/").pop() === sProperty;
-                });
+        if (isNaN(oDate.getTime())) {
+            return "";
+        }
 
-                if (!aControls.length) {
-                    return "";
-                }
+        var iDay = String(oDate.getDate()).padStart(2, "0");
+        var iMonth = String(oDate.getMonth() + 1).padStart(2, "0");
 
-                var oItem = aControls[0].getSelectedItem();
+        return iDay + "." + iMonth + "." + oDate.getFullYear();
+    },
 
-                return oItem ? oItem.getText() : "";
-            },
+    _getEducationSelectText: function (sContextPath, sProperty) {
+        var oContainer = this.byId("educationsContainer");
+
+        if (!oContainer) {
+            return "";
+        }
+
+        var aControls = oContainer.findAggregatedObjects(true, function (oControl) {
+            if (!oControl.isA("sap.m.Select")) {
+                return false;
+            }
+
+            var oContext = oControl.getBindingContext("education");
+           if (!oContext || oContext.getPath() !== sContextPath) {
+                return false;
+            }
+
+                var aWives = oPersonal.MaritalStatus === "1" ? (oPersonal.Wives || []) : [];
+                var aEducations = oEducation.Educations || [];
+                var aFiles = oAttachments.Attachments || [];
+
+                var aSpouseCards = aWives.map(function (oWife, i) {
+
+                    var aRows = [
+                        { Label: this._t("reviewFirstName"), Value: oWife.SpouseFirstName },
+                        { Label: this._t("reviewLastName"), Value: oWife.SpouseLastName },
+                        {
+                            Label: this._t("reviewNationality"),
+                            Value: this._getRepeatedSelectText("wivesContainer", "personal", "/Wives/" + i, "SpouseNationality") ||
+                                oWife.SpouseNationality
+                        },
+                        { Label: this._t("reviewBirthDate"), Value: this._formatReviewDate(oWife.SpouseBirthDate) },
+                        { Label: this._t("reviewMarriedSince"), Value: this._formatReviewDate(oPersonal.MarriedSince) }
+                    ];
+
+                    if (oWife.SpouseNationality === "QA") {
+                        aRows.push(
+                            { Label: this._t("reviewQID"), Value: oWife.SpouseQID },
+                            { Label: this._t("reviewQIDExpiryDate"), Value: this._formatReviewDate(oWife.SpouseQIDExpDate) }
+                        );
+                    }
+           
+
+            var oBinding = oControl.getBinding("selectedKey");
+
+            return oBinding &&
+                oBinding.getPath().split("/").pop() === sProperty;
+        });
+
+        if (!aControls.length) {
+            return "";
+        }
+
+        var oItem = aControls[0].getSelectedItem();
+
+        return oItem ? oItem.getText() : "";
+    },
 
             _refreshReviewSummary: function () {
 
@@ -2793,5 +2847,5 @@ sap.ui.define([
             //         .setProperty("/Messages", []);
             // }
         }
-    );
+);
 });
